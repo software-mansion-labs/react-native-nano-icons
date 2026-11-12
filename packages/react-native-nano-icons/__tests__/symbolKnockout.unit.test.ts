@@ -238,6 +238,30 @@ describe('stacked layers', () => {
   });
 });
 
+describe('stacked real icons', () => {
+  test.each(['donut_small', 'toys', 'face_2', 'watch_off'])(
+    'material twotone %s: the joined template layers fill exactly the monochrome drawable',
+    async (name) => {
+      const filePath = path.join(
+        __dirname,
+        '../test_icons/material_icons/twotone',
+        `${name}.svg`
+      );
+      const result = await prepareSymbol(
+        {
+          kind: 'symbol',
+          file: `${name}.svg`,
+          filePath,
+          setName: 'ko',
+          prefix: 'nano',
+        },
+        PathKit
+      );
+      expect(joinMismatch(result.asset!)).toBeLessThan(0.05);
+    }
+  );
+});
+
 describe('markKnockoutFills', () => {
   test('returns null without annotations', () => {
     expect(markKnockoutFills(svg(PLATE))).toBeNull();

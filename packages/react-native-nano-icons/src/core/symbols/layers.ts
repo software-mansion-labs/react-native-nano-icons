@@ -155,7 +155,7 @@ function resolveStacked(
     const oriented = canonicalWinding(PathKit, d);
     if (oriented.trim() === '') continue;
     emitted.push({ d: oriented, fill });
-    monochrome = ops.union(monochrome, d);
+    monochrome = ops.union(monochrome, oriented);
   }
   return { layers: emitted, monochrome: canonicalWinding(PathKit, monochrome) };
 }
