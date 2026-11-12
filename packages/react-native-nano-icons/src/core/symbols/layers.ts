@@ -1,5 +1,5 @@
 import { parseColor } from '../../utils/parse';
-import type { PathKitModule, PathKitPath } from '../pathkit/types';
+import type { PathKitModule } from '../pathkit/types';
 import {
   canonicalWinding,
   orientedPathData,
@@ -32,10 +32,16 @@ export type ResolvedSymbolLayers = {
   monochrome: string;
 };
 
+const OPAQUE_ALPHA = 0.999;
+
 export function isKnockoutFill(fill: string | null): boolean {
   if (fill === null) return false;
   const [r, g, b, a] = parseColor(fill);
   return a >= 0.9 && r >= 240 && g >= 240 && b >= 240;
+}
+
+function isOpaque(fill: string | null): boolean {
+  return fill === null || parseColor(fill)[3] >= OPAQUE_ALPHA;
 }
 
 function knockoutFlags(layers: SymbolLayerInput[]): boolean[] {
@@ -74,14 +80,44 @@ function resolveWithKnockouts(
 ): ResolvedSymbolLayers {
   const ops = pathOps(PathKit);
   const visible: string[] = new Array(layers.length).fill('');
+  const knockoutFootprint = layers.reduce(
+    (footprint, layer, i) =>
+      flags[i] ? ops.union(footprint, layer.d) : footprint,
+    ''
+  );
 
   let aboveAll = '';
-  let aboveInk = '';
+  let knockoutsAbove = '';
+  let opaqueInkAbove = '';
+  let translucentInkAbove = '';
+
   for (let i = layers.length - 1; i >= 0; i--) {
-    const d = layers[i]!.d;
-    visible[i] = ops.difference(d, flags[i] ? aboveAll : aboveInk);
+    const { d, fill } = layers[i]!;
+    if (flags[i]) {
+      visible[i] = ops.difference(
+        d,
+        translucentInkAbove === ''
+          ? aboveAll
+          : ops.union(opaqueInkAbove, knockoutsAbove)
+      );
+      knockoutsAbove = ops.union(knockoutsAbove, d);
+      aboveAll = ops.union(aboveAll, d);
+      continue;
+    }
     aboveAll = ops.union(aboveAll, d);
-    if (!flags[i]) aboveInk = ops.union(aboveInk, d);
+    const covered =
+      translucentInkAbove === ''
+        ? opaqueInkAbove
+        : ops.union(
+            opaqueInkAbove,
+            ops.intersect(translucentInkAbove, knockoutFootprint)
+          );
+    visible[i] = ops.difference(d, covered);
+    if (isOpaque(fill)) {
+      opaqueInkAbove = ops.union(opaqueInkAbove, d);
+    } else {
+      translucentInkAbove = ops.union(translucentInkAbove, d);
+    }
   }
 
   const emitted: SymbolLayer[] = [];
@@ -108,69 +144,20 @@ function resolveWithKnockouts(
   return { layers: emitted, monochrome: canonicalWinding(PathKit, monochrome) };
 }
 
-function resolveOccluded(
+function resolveStacked(
   PathKit: PathKitModule,
   layers: SymbolLayerInput[]
 ): ResolvedSymbolLayers {
-  const Ops = PathKit.PathOp ?? {};
-  const DIFFERENCE = Ops.DIFFERENCE ?? 0;
-  const UNION = Ops.UNION ?? 1;
-
-  const isEmptyD = (d: string) => d.trim() === '';
-
-  type Resolved = { index: number; d: string; fill: string | null };
-  const emitted: Resolved[] = [];
-
-  // Walk top → bottom, tracking the union of everything above.
-  let above: PathKitPath | null = null;
-  for (let i = layers.length - 1; i >= 0; i--) {
-    const p = PathKit.FromSVGString(layers[i]!.d);
-    if (!p) {
-      emitted.push({ index: i, d: layers[i]!.d, fill: layers[i]!.fill });
-      continue;
-    }
-    p.simplify();
-
-    // visible region = path minus everything above
-    let visibleD: string;
-    if (above === null) {
-      visibleD = p.toSVGString();
-    } else {
-      const visible = PathKit.MakeFromOp(p, above, DIFFERENCE);
-      if (visible) {
-        visible.simplify();
-        visibleD = visible.toSVGString();
-        visible.delete?.();
-      } else {
-        visibleD = p.toSVGString();
-      }
-    }
-
-    if (!isEmptyD(visibleD)) {
-      emitted.push({ index: i, d: visibleD, fill: layers[i]!.fill });
-    }
-
-    if (above === null) {
-      above = p;
-    } else {
-      const newAbove = PathKit.MakeFromOp(above, p, UNION);
-      p.delete?.();
-      if (newAbove) {
-        newAbove.simplify();
-        above.delete?.();
-        above = newAbove;
-      }
-    }
+  const ops = pathOps(PathKit);
+  const emitted: SymbolLayer[] = [];
+  let monochrome = '';
+  for (const { d, fill } of layers) {
+    const oriented = canonicalWinding(PathKit, d);
+    if (oriented.trim() === '') continue;
+    emitted.push({ d: oriented, fill });
+    monochrome = ops.union(monochrome, d);
   }
-  const monochrome = above?.toSVGString() ?? '';
-  above?.delete?.();
-
-  return {
-    layers: emitted
-      .sort((a, b) => a.index - b.index)
-      .map((r) => ({ d: r.d, fill: r.fill })),
-    monochrome,
-  };
+  return { layers: emitted, monochrome: canonicalWinding(PathKit, monochrome) };
 }
 
 export function resolveSymbolLayers(
@@ -193,7 +180,7 @@ export function resolveSymbolLayers(
       monochrome: layers[0]?.d ?? '',
     };
   }
-  return resolveOccluded(PathKit, layers);
+  return resolveStacked(PathKit, layers);
 }
 
 /**

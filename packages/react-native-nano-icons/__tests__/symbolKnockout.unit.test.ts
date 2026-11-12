@@ -49,6 +49,18 @@ const FIXTURES = {
   allWhite:
     '<rect x="0" y="0" width="40" height="40" fill="#FFFFFF"/>' +
     '<rect x="20" y="20" width="40" height="40" fill="#FFFFFF"/>',
+  translucentOverInk:
+    PLATE + '<path fill="#140F18" fill-opacity=".45" d="M10 10V50H50V10Z"/>',
+  ringOverInk:
+    PLATE + '<path fill="#D3CDC0" d="M5 5H55V55H5ZM15 15V45H45V15Z"/>',
+  translucentUnderKnockout:
+    PLATE +
+    '<rect x="10" y="10" width="40" height="40" fill="#140F18" fill-opacity=".45"/>' +
+    '<rect x="20" y="20" width="20" height="20" fill="#FFFFFF"/>',
+  translucentOverKnockout:
+    PLATE +
+    '<rect x="20" y="20" width="20" height="20" fill="#FFFFFF"/>' +
+    '<rect x="10" y="10" width="40" height="40" fill="#140F18" fill-opacity=".45"/>',
 } as const;
 
 type FixtureName = keyof typeof FIXTURES;
@@ -197,6 +209,32 @@ describe('original rendering', () => {
     for (const asset of Object.values(assets)) {
       expect(drawablePaths(asset.vdOriginalXml)).toEqual(templateLayers(asset));
     }
+  });
+});
+
+describe('stacked layers', () => {
+  test('a translucent layer does not cut the ink beneath it', () => {
+    const [plate, overlay] = templateLayers(assets.translucentOverInk);
+    expect(area(plate!)).toBeCloseTo(6000, 0);
+    expect(area(overlay!)).toBeCloseTo(1600, 0);
+  });
+
+  test('a ring over ink keeps its hole and leaves the ink whole', () => {
+    const [plate, ring] = templateLayers(assets.ringOverInk);
+    expect(area(plate!)).toBeCloseTo(6000, 0);
+    expect(area(ring!)).toBeCloseTo(2500 - 900, 0);
+  });
+
+  test('a knockout over translucent ink is still a hole', () => {
+    const silhouette = drawablePaths(assets.translucentUnderKnockout.vdXml)[0]!;
+    expect(area(silhouette)).toBeCloseTo(6000 - 400, 0);
+  });
+
+  test('translucent ink over a knockout is drawn in monochrome', () => {
+    const silhouette = drawablePaths(assets.translucentOverKnockout.vdXml)[0]!;
+    expect(area(silhouette)).toBeCloseTo(6000, 0);
+    const layers = templateLayers(assets.translucentOverKnockout);
+    expect(area(layers[layers.length - 1]!)).toBeCloseTo(1600, 0);
   });
 });
 
