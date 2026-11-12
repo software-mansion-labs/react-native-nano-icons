@@ -332,7 +332,7 @@ exports[`forged symbol snapshots ringOverInk: template and both drawables 1`] = 
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M60 0 L60 100 L0 100 L0 0 L60 0 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M55 5 L55 55 L5 55 L5 5 L55 5 Z M15 45 L45 45 L45 15 L15 15 L15 45 Z"/>
   </group>
 </vector>
 ",
@@ -413,7 +413,7 @@ exports[`forged symbol snapshots translucentOverInk: template and both drawables
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M60 0 L60 100 L0 100 L0 0 L60 0 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 10 L50 10 L50 50 L10 50 Z"/>
   </group>
 </vector>
 ",
@@ -668,7 +668,7 @@ exports[`forged symbol snapshots twotone: template and both drawables 1`] = `
     android:viewportWidth="80"
     android:viewportHeight="80">
   <group android:translateX="-10" android:translateY="-10">
-    <path android:fillColor="#000000" android:pathData="M10 10 L90 10 L90 90 L10 90 L10 10 Z"/>
+    <path android:fillColor="#000000" android:pathData="M20 20 L80 20 L80 80 L20 80 Z M90 10 L90 90 L10 90 L10 10 L90 10 Z M20 80 L80 80 L80 20 L20 20 L20 80 Z"/>
   </group>
 </vector>
 ",

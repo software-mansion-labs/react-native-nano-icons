@@ -1,5 +1,5 @@
 import { parseColor } from '../../utils/parse';
-import type { PathKitModule, PathKitPath } from '../pathkit/types';
+import type { PathKitModule } from '../pathkit/types';
 import {
   canonicalWinding,
   orientedPathData,
@@ -144,30 +144,6 @@ function resolveWithKnockouts(
   return { layers: emitted, monochrome: canonicalWinding(PathKit, monochrome) };
 }
 
-function silhouette(PathKit: PathKitModule, ds: string[]): string {
-  const UNION = PathKit.PathOp?.UNION ?? 1;
-  let joined: PathKitPath | null = null;
-  for (const d of ds) {
-    const p = PathKit.FromSVGString(d);
-    if (!p) continue;
-    p.simplify();
-    if (!joined) {
-      joined = p;
-      continue;
-    }
-    const next = PathKit.MakeFromOp(joined, p, UNION);
-    p.delete?.();
-    if (next) {
-      joined.delete?.();
-      joined = next;
-    }
-  }
-  if (!joined) return '';
-  const d = orientedPathData(PathKit, joined);
-  joined.delete?.();
-  return d;
-}
-
 function resolveStacked(
   PathKit: PathKitModule,
   layers: SymbolLayerInput[]
@@ -179,10 +155,7 @@ function resolveStacked(
   }
   return {
     layers: emitted,
-    monochrome: silhouette(
-      PathKit,
-      layers.map((layer) => layer.d)
-    ),
+    monochrome: emitted.map((layer) => layer.d).join(' '),
   };
 }
 
