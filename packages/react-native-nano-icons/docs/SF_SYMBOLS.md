@@ -223,7 +223,7 @@ The resolver also returns the monochrome silhouette as one path. It feeds the An
 
 *Example:* the SWM logo (navy plate + white frame + white lettering). The plate stays whole and the frame and lettering become knockout layers. Tinted, it is an engraved silhouette with see-through text. In color, the text is white on navy on any background.
 
-Icons without knockouts are not occluded. Each layer is re-oriented to canonical winding and painted back to front. Overlaps add up in the monochrome join, translucent layers blend over the layers beneath them, and adjacent colors leave no anti-aliasing seam. Icons with knockouts and only opaque ink resolve exactly as before translucency handling was added.
+Icons without knockouts are not occluded. Each layer is re-oriented to canonical winding and painted back to front. Overlaps add up in the monochrome join, translucent layers blend over the layers beneath them, and adjacent colors leave no anti-aliasing seam. The Android monochrome drawable is the same layers joined into one nonzero path, so it matches the iOS monochrome symbol exactly. Icons with knockouts and only opaque ink resolve exactly as before translucency handling was added.
 
 **Annotation transport.** `data-*` attributes do not survive flattening. When an input contains `data-nano-knockout`, prep flattens a second copy in which the annotated elements' explicit fills and strokes are replaced by a marker color (`#fe01fe`), and tags every parsed path whose fill differs between the two flattens. If the two flattens disagree on the shape count (e.g. an annotated element whose paint is inherited as `none`), the annotations are ignored with a warning. Tagged paths are never merged with untagged paths of the same color.
 
