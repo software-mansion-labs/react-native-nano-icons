@@ -11,7 +11,11 @@ import {
   verbMap,
 } from '../src/core/pathkit/contours';
 import type { PathKitModule } from '../src/core/pathkit/types';
-import { canonicalWinding, reversedWinding } from '../src/core/pathkit/winding';
+import {
+  canonicalWinding,
+  orientedPathData,
+  reversedWinding,
+} from '../src/core/pathkit/winding';
 import {
   prepareSymbol,
   type SymbolAsset,
@@ -86,8 +90,7 @@ function difference(a: string, b: string): string {
   const pa = PathKit.FromSVGString(a)!;
   const pb = PathKit.FromSVGString(b)!;
   const out = PathKit.MakeFromOp(pa, pb, PathKit.PathOp!.DIFFERENCE!)!;
-  out.simplify();
-  const d = out.toSVGString();
+  const d = orientedPathData(PathKit, out);
   [pa, pb, out].forEach((p) => p.delete?.());
   return d;
 }
@@ -106,7 +109,7 @@ function drawablePaths(xml: string): string[] {
 }
 
 function joinMismatch(asset: SymbolAsset): number {
-  const join = monochromeJoin(asset);
+  const join = canonicalWinding(PathKit, monochromeJoin(asset));
   const silhouette = drawablePaths(asset.vdXml)[0]!;
   return (
     area(difference(join, silhouette)) + area(difference(silhouette, join))

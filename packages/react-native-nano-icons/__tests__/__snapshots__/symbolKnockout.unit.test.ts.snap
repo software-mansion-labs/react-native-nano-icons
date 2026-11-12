@@ -668,7 +668,7 @@ exports[`forged symbol snapshots twotone: template and both drawables 1`] = `
     android:viewportWidth="80"
     android:viewportHeight="80">
   <group android:translateX="-10" android:translateY="-10">
-    <path android:fillColor="#000000" android:pathData="M90 90 L10 90 L10 10 L90 10 L90 90 Z"/>
+    <path android:fillColor="#000000" android:pathData="M10 10 L90 10 L90 90 L10 90 L10 10 Z"/>
   </group>
 </vector>
 ",
