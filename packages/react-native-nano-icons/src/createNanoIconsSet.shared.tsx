@@ -2,12 +2,14 @@ import { memo, useMemo } from 'react';
 import { PixelRatio, Platform, Text, View, type TextProps } from 'react-native';
 import type { NanoGlyphMapInput } from './core/types';
 import type { IconComponent, IconProps } from './types';
-import { shallowEqualColor } from './utils/shallowEqualColor';
+import { areIconPropsEqual } from './utils/iconPropsEqual';
+import { iconAccessibilityProps } from './utils/iconAccessibility';
 import {
   DEFAULT_ICON_SIZE,
   resolveGlyphEntry,
   createCharCache,
   createLayerColorResolver,
+  squareGlyphBox,
 } from './utils/glyphRuntime';
 import { loadDynamicFont, useDynamicFontPending } from './loadDynamicFont';
 import { warnRuntime } from './utils/runtimeLog';
@@ -20,7 +22,6 @@ import {
 import { configuredFontFamily } from './utils/fontIdentity';
 
 export type { IconComponent, IconProps };
-export { shallowEqualColor };
 
 /**
  * Warn when the `font` argument and the glyphmap's linking mode are inconsistent.
@@ -51,7 +52,7 @@ export function warnIfLinkingMismatch(
 
 /**
  * JS implementation using <View> + <Text> layers.
- * Used on web and as a fallback when native component is unavailable (e.g. Expo Go).
+ * Used as a fallback when native component is unavailable (e.g. Expo Go).
  */
 export function createJSIconSet<GM extends NanoGlyphMapInput>(
   glyphMap: GM
@@ -94,6 +95,7 @@ export function createJSIconSet<GM extends NanoGlyphMapInput>(
   };
 
   const unitsPerEm = glyphMap.m.u;
+  const safeZone = glyphMap.m.z;
   const getChar = createCharCache();
 
   const Icon = memo(
@@ -104,9 +106,10 @@ export function createJSIconSet<GM extends NanoGlyphMapInput>(
       tintMode,
       style,
       allowFontScaling = true,
+      frame,
       accessible,
       accessibilityLabel,
-      accessibilityRole = 'image',
+      accessibilityRole,
       accessibilityElementsHidden,
       importantForAccessibility,
       testID,
@@ -115,7 +118,8 @@ export function createJSIconSet<GM extends NanoGlyphMapInput>(
       const fontScale = allowFontScaling ? PixelRatio.getFontScale() : 1;
       const [adv, layers] = resolveGlyphEntry(glyphMap, name);
       const scaledSize = size * fontScale;
-      const width = (adv / unitsPerEm) * scaledSize;
+      const square = frame === 'square';
+      const width = square ? scaledSize : (adv / unitsPerEm) * scaledSize;
 
       const pending = useDynamicFontPending(managed, fontBasename);
 
@@ -126,16 +130,28 @@ export function createJSIconSet<GM extends NanoGlyphMapInput>(
         [scaledSize, width, style]
       );
 
-      const sizeStyle = useMemo(() => ({ fontSize: size }), [size]);
+      const glyphStyle = useMemo(() => {
+        if (!square) return { fontSize: size };
+        const box = squareGlyphBox(adv, unitsPerEm, safeZone);
+        return {
+          fontSize: size * box.scale,
+          left: '50%' as const,
+          bottom: '50%' as const,
+          marginLeft: (-box.width * scaledSize) / 2,
+          marginBottom: (-box.scale * scaledSize) / 2,
+        };
+      }, [size, scaledSize, square, adv]);
       return (
         <View
           ref={ref}
           style={containerStyle}
-          accessible={accessible}
-          accessibilityRole={accessibilityRole}
-          accessibilityLabel={accessibilityLabel ?? (name as string)}
-          accessibilityElementsHidden={accessibilityElementsHidden}
-          importantForAccessibility={importantForAccessibility}
+          {...iconAccessibilityProps({
+            accessible,
+            accessibilityLabel,
+            accessibilityRole,
+            accessibilityElementsHidden,
+            importantForAccessibility,
+          })}
           testID={testID}>
           {pending
             ? null
@@ -147,7 +163,7 @@ export function createJSIconSet<GM extends NanoGlyphMapInput>(
                     selectable={false}
                     accessible={false}
                     allowFontScaling={allowFontScaling}
-                    style={[styleOverrides, sizeStyle, { color: layerColor }]}>
+                    style={[styleOverrides, glyphStyle, { color: layerColor }]}>
                     {getChar(codepoint)}
                   </Text>
                 );
@@ -155,13 +171,7 @@ export function createJSIconSet<GM extends NanoGlyphMapInput>(
         </View>
       );
     },
-    (prev, next) =>
-      prev.name === next.name &&
-      prev.size === next.size &&
-      prev.allowFontScaling === next.allowFontScaling &&
-      prev.style === next.style &&
-      prev.tintMode === next.tintMode &&
-      shallowEqualColor(prev.color, next.color)
+    areIconPropsEqual
   );
 
   Icon.displayName = `NanoIcon(${fontBasename})`;

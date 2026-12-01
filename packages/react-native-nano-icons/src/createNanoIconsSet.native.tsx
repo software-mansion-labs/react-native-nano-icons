@@ -3,13 +3,15 @@ import { UIManager, View } from 'react-native';
 import type { ColorValue } from 'react-native';
 import type { NanoGlyphMapInput, GlyphEntry } from './core/types';
 import type { IconComponent, IconProps } from './types';
-import { shallowEqualColor } from './utils/shallowEqualColor';
+import { areIconPropsEqual } from './utils/iconPropsEqual';
+import { iconAccessibilityProps } from './utils/iconAccessibility';
 import { useFontScale } from './utils/fontScale';
 import { validateLayerColor } from './utils/validateLayerColor';
 import {
   DEFAULT_ICON_SIZE,
   resolveGlyphEntry,
   createLayerColorResolver,
+  squareGlyphBox,
   tintableLayers,
 } from './utils/glyphRuntime';
 import NanoIconViewNative from './specs/NanoIconViewNativeComponent';
@@ -20,13 +22,13 @@ import {
 import { loadDynamicFont, useDynamicFontPending } from './loadDynamicFont';
 import {
   checkFontIntegrity,
+  checkStaticFontNow,
   isFontMismatch,
   reportDynamicFontLoadFailure,
   reportFontMismatch,
 } from './fontIntegrity';
 
 export type { IconComponent, IconProps };
-export { shallowEqualColor };
 
 const HAS_NATIVE_IMPL = UIManager.hasViewManagerConfig('NanoIconView');
 
@@ -60,6 +62,7 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
 
   const fontFamilyBasename = glyphMap.m.f;
   const unitsPerEm = glyphMap.m.u;
+  const safeZone = glyphMap.m.z;
   warnIfLinkingMismatch(fontFamilyBasename, glyphMap.m.l, font);
 
   // dynamically linked font - register and hide icons until ready
@@ -77,7 +80,7 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
         }
       }
     );
-  } else if (linking === 'static') {
+  } else if (linking === 'static' && !checkStaticFontNow(fontFamilyBasename)) {
     void ensureStaticFont(fontFamilyBasename);
   }
 
@@ -121,9 +124,10 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
       tintMode,
       style,
       allowFontScaling = true,
+      frame,
       accessible,
       accessibilityLabel,
-      accessibilityRole = 'image',
+      accessibilityRole,
       accessibilityElementsHidden,
       importantForAccessibility,
       testID,
@@ -132,7 +136,11 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
       const fontScale = useFontScale(allowFontScaling);
       const [adv, layers] = resolveGlyphEntry(glyphMap, name);
       const scaledSize = size * fontScale;
-      const width = (adv / unitsPerEm) * scaledSize;
+      const square = frame === 'square';
+      const width = square ? scaledSize : (adv / unitsPerEm) * scaledSize;
+      const squareGlyphScale = square
+        ? squareGlyphBox(adv, unitsPerEm, safeZone).scale
+        : undefined;
 
       const pending = useDynamicFontPending(managed, fontFamilyBasename);
 
@@ -150,6 +158,14 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
         );
       }, [nameStr, color, tintMode]);
 
+      const accessibility = iconAccessibilityProps({
+        accessible,
+        accessibilityLabel,
+        accessibilityRole,
+        accessibilityElementsHidden,
+        importantForAccessibility,
+      });
+
       const nativeStyle = useMemo(
         () => [{ width, height: scaledSize }, style],
         [scaledSize, width, style]
@@ -162,11 +178,7 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
           <View
             ref={ref}
             style={nativeStyle}
-            accessible={accessible}
-            accessibilityRole={accessibilityRole}
-            accessibilityLabel={accessibilityLabel ?? (name as string)}
-            accessibilityElementsHidden={accessibilityElementsHidden}
-            importantForAccessibility={importantForAccessibility}
+            {...accessibility}
             testID={testID}
           />
         );
@@ -182,23 +194,14 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
           fontScale={fontScale}
           advanceWidth={adv}
           unitsPerEm={unitsPerEm}
+          squareGlyphScale={squareGlyphScale}
           style={style}
-          accessible={accessible}
-          accessibilityRole={accessibilityRole}
-          accessibilityLabel={accessibilityLabel ?? (name as string)}
-          accessibilityElementsHidden={accessibilityElementsHidden}
-          importantForAccessibility={importantForAccessibility}
+          {...accessibility}
           testID={testID}
         />
       );
     },
-    (prev, next) =>
-      prev.name === next.name &&
-      prev.size === next.size &&
-      prev.allowFontScaling === next.allowFontScaling &&
-      prev.style === next.style &&
-      prev.tintMode === next.tintMode &&
-      shallowEqualColor(prev.color, next.color)
+    areIconPropsEqual
   );
 
   Icon.displayName = `NanoIcon(${fontFamilyBasename})`;

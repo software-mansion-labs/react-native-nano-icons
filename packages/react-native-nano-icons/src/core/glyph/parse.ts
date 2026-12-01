@@ -10,8 +10,6 @@ import {
 export type ParsedPath = {
   d: string;
   fill: string | null;
-  fillRule?: 'evenodd';
-  noMerge?: boolean;
   knockout?: boolean;
 };
 
@@ -20,15 +18,32 @@ export type ParsedFlatSvg = {
   paths: ParsedPath[];
 };
 
+const ELEMENT_NODE = 1;
+
+export function attribute(el: Element, name: string): string | null {
+  return el.hasAttribute(name) ? el.getAttribute(name) : null;
+}
+
 // if the fill is implicit, walk ancestors for the first explicit fill value
 function resolveInheritedFill(el: Element): string {
-  let current = el.parentElement;
-  while (current !== null) {
-    const fill = current.getAttribute('fill');
+  let current = el.parentNode;
+  while (current?.nodeType === ELEMENT_NODE) {
+    const fill = attribute(current as Element, 'fill');
     if (fill !== null && fill !== 'inherit') return fill;
-    current = current.parentElement;
+    current = current.parentNode;
   }
   return 'black';
+}
+
+function ancestorOpacity(el: Element): number {
+  let opacity = 1;
+  let current = el.parentNode;
+  while (current?.nodeType === ELEMENT_NODE) {
+    const value = attribute(current as Element, 'opacity');
+    if (value !== null) opacity *= parseFloat(value);
+    current = current.parentNode;
+  }
+  return opacity;
 }
 
 // bake opacity into the fill as an rgba(...)
@@ -66,34 +81,32 @@ export function sanitizePathData(d: string): { d: string; sanitized: boolean } {
   return { d: `M${x},${y} ${trimmed}`, sanitized: true };
 }
 
+function isUnpainted(fill: string | null): boolean {
+  const f = (fill ?? '').trim().toLowerCase();
+  return f === 'transparent' || f === 'none';
+}
+
 const parsePath = (p: Element): ParsedPath => {
   const d = p.getAttribute('d') ?? '';
 
-  const op = p.getAttribute('opacity');
-  const fillOp = p.getAttribute('fill-opacity');
-  const fill = p.getAttribute('fill');
-  // flattening may drop fill-rule but preserve clip-rule; treat either as evenodd
-  const fillRule =
-    p.getAttribute('fill-rule') === 'evenodd' ||
-    p.getAttribute('clip-rule') === 'evenodd'
-      ? ('evenodd' as const)
-      : undefined;
+  const op = attribute(p, 'opacity');
+  const fillOp = attribute(p, 'fill-opacity');
+  const fill = attribute(p, 'fill');
+  const groupOp = ancestorOpacity(p);
 
-  if (op !== null || fillOp !== null) {
+  if (!isUnpainted(fill) && (op !== null || fillOp !== null || groupOp !== 1)) {
     const opVal = op !== null ? parseFloat(op) : 1;
     const fillOpVal = fillOp !== null ? parseFloat(fillOp) : 1;
-    const combinedOpacity = opVal * fillOpVal;
+    const combinedOpacity = opVal * fillOpVal * groupOp;
     return {
       d,
       fill: calculateOpColor(fill, combinedOpacity, p),
-      fillRule,
     };
   }
 
   return {
     d,
     fill,
-    fillRule,
   };
 };
 
@@ -139,6 +152,5 @@ export function parseFlattenedSvg(
 
 export function shouldSkipPath(d: string, fill: string | null): boolean {
   if (!d || d.trim() === '') return true;
-  const f = (fill ?? '').trim().toLowerCase();
-  return f === 'transparent' || f === 'none';
+  return isUnpainted(fill);
 }

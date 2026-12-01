@@ -20,12 +20,24 @@ export default function TabOneScreen() {
             </Text>
 
             <Text style={styles.subtitle}>Standalone icon:</Text>
-            <Icon name="react-logo" size={80} />
+            <Icon name="react-logo" size={80} accessibilityLabel="React logo" />
             <Pressable style={styles.button}>
               <SWMIconsOutline name="ZoomIn" size={28} color={'#007AFF'} />
               <Text style={styles.buttonText}>Monochrome Button Icon</Text>
             </Pressable>
           </View>
+          <View style={styles.boxRow}>
+            <Icon name="person-walking" size={64} style={styles.box} />
+            <Icon
+              name="person-walking"
+              size={64}
+              frame="square"
+              style={styles.box}
+            />
+            <Icon name="SWM_logo" size={64} style={styles.box} />
+            <Icon name="SWM_logo" size={64} frame="square" style={styles.box} />
+          </View>
+          <Text style={styles.caption}>Icon frames: fit-glyph and square</Text>
           <View style={styles.row}>
             <View style={styles.rowItem}>
               <Icon name="person-walking" size={150} />
@@ -66,6 +78,20 @@ export default function TabOneScreen() {
               />
               <Text style={styles.caption}>
                 "person-walking" font icon shirt color override via color prop
+              </Text>
+            </View>
+          </View>
+          <View style={styles.row}>
+            <View style={styles.rowItem}>
+              <Icon name="overlap-squares" size={80} />
+              <Text style={styles.caption}>
+                Same-color paths wound opposite ways
+              </Text>
+            </View>
+            <View style={styles.rowItem}>
+              <Icon name="overlap-frame-bar" size={80} />
+              <Text style={styles.caption}>
+                Even-odd frame crossed by a bar
               </Text>
             </View>
           </View>
@@ -119,5 +145,16 @@ const styles = StyleSheet.create({
   },
   caption: {
     textAlign: 'center',
+  },
+  boxRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 40,
+    marginBottom: 8,
+  },
+  box: {
+    backgroundColor: '#8E8E9340',
   },
 });

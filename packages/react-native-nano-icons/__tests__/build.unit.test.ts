@@ -6,7 +6,7 @@ import path from 'node:path';
 
 jest.mock('../src/core/pipeline/index');
 
-import { buildAllFonts, type IconSetConfig } from '../cli/build';
+import { buildAllFonts, checkAllFonts, type IconSetConfig } from '../cli/build';
 import type { NanoLogger } from '../cli/logger';
 import { getFingerprintSync } from '../src/utils/fingerPrint';
 import * as packageVersionModule from '../src/utils/packageVersion';
@@ -27,6 +27,7 @@ const STORED_FAMILY = `${FONT_FAMILY}-89efdcba`;
 const DEFAULT_INPUTS = {
   upm: 1024,
   safeZone: 1024,
+  curveTolerance: 1 / 512,
   startUnicode: 0xe900,
   version: packageVersion(),
   toolchain: fontToolchainVersions(),
@@ -99,6 +100,37 @@ describe('buildAllFonts — skip/rebuild logic', () => {
   test('runFontPipeline is called when no output files exist', async () => {
     await buildAllFonts([makeIconSet()], os.tmpdir());
     expect(mockRunPipeline).toHaveBeenCalledTimes(1);
+  });
+
+  test('curveTolerance reaches the pipeline and the fingerprint', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    await buildAllFonts(
+      [{ ...makeIconSet(), curveTolerance: 1 / 2048 }],
+      os.tmpdir()
+    );
+    expect(mockRunPipeline).toHaveBeenCalledTimes(1);
+    expect(mockRunPipeline.mock.calls[0]![0]).toMatchObject({
+      curveTolerance: 1 / 2048,
+    });
+  });
+
+  test.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])(
+    'a curveTolerance of %p is rejected',
+    async (curveTolerance) => {
+      await expect(
+        buildAllFonts([{ ...makeIconSet(), curveTolerance }], os.tmpdir())
+      ).rejects.toThrow(/curveTolerance .* must be a positive number/);
+      expect(mockRunPipeline).not.toHaveBeenCalled();
+    }
+  );
+
+  test('a curveTolerance string is quoted in the error', async () => {
+    await expect(
+      buildAllFonts(
+        [{ ...makeIconSet(), curveTolerance: '0.001' as unknown as number }],
+        os.tmpdir()
+      )
+    ).rejects.toThrow(`curveTolerance ('0.001') of "${FONT_FAMILY}"`);
   });
 
   test('runFontPipeline is not called when output files exist with matching hash', async () => {
@@ -283,6 +315,16 @@ describe('buildAllFonts — skip/rebuild logic', () => {
 
   test('runFontPipeline is called when output files exist but meta.hash is absent', async () => {
     writeFakeOutputs(outputDir, FONT_FAMILY); // no hash argument
+    await buildAllFonts([makeIconSet()], os.tmpdir());
+    expect(mockRunPipeline).toHaveBeenCalledTimes(1);
+  });
+
+  test('runFontPipeline is called when the glyphmap is not valid JSON', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    fs.writeFileSync(
+      path.join(outputDir, `${FONT_FAMILY}.glyphmap.json`),
+      '<<<<<<< HEAD'
+    );
     await buildAllFonts([makeIconSet()], os.tmpdir());
     expect(mockRunPipeline).toHaveBeenCalledTimes(1);
   });
@@ -676,5 +718,245 @@ describe('buildAllFonts — safeZone follows upm', () => {
       '[react-native-nano-icons] safeZone (1020) of "TestFont" must not exceed upm (512).'
     );
     expect(mockRunPipeline).not.toHaveBeenCalled();
+  });
+});
+
+describe('checkAllFonts', () => {
+  let inputDir: string;
+  let outputDir: string;
+  let inputHash: string;
+
+  beforeEach(() => {
+    inputDir = makeTmpDir();
+    outputDir = makeTmpDir();
+    writeSvgs(inputDir);
+    inputHash = getFingerprintSync(inputDir, DEFAULT_INPUTS);
+    mockRunPipeline.mockReset();
+    mockBuildWriting('rebuilt');
+  });
+
+  afterEach(() => {
+    fs.rmSync(inputDir, { recursive: true, force: true });
+    fs.rmSync(outputDir, { recursive: true, force: true });
+  });
+
+  function makeIconSet(extra?: Partial<IconSetConfig>): IconSetConfig {
+    return { inputDir, outputDir, fontFamily: FONT_FAMILY, ...extra };
+  }
+
+  function mockBuildWriting(ttf: string): void {
+    mockRunPipeline.mockImplementation(async (config, paths, options) => {
+      writeFakeOutputs(
+        paths.outputDir,
+        config.fontFamily,
+        options?.inputHash,
+        config.linking,
+        config.web
+      );
+      fs.writeFileSync(
+        path.join(paths.outputDir, `${config.fontFamily}.ttf`),
+        ttf
+      );
+      return {
+        ttfPath: path.join(paths.outputDir, `${config.fontFamily}.ttf`),
+        glyphmapPath: path.join(
+          paths.outputDir,
+          `${config.fontFamily}.glyphmap.json`
+        ),
+        family: STORED_FAMILY,
+      };
+    });
+  }
+
+  function outputSnapshot(): Record<string, string> {
+    return Object.fromEntries(
+      fs
+        .readdirSync(outputDir)
+        .map((file) => [
+          file,
+          fs.readFileSync(path.join(outputDir, file), 'utf8'),
+        ])
+    );
+  }
+
+  test('an up-to-date set is not reported', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    expect(await checkAllFonts([makeIconSet()], os.tmpdir())).toEqual([]);
+    expect(mockRunPipeline).not.toHaveBeenCalled();
+  });
+
+  test('a set a build would skip is up to date, one it would rebuild is not', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    const other = makeTmpDir();
+    fs.writeFileSync(path.join(other, 'other.svg'), SAMPLE_SVG);
+    try {
+      const sets = [
+        makeIconSet(),
+        { inputDir: other, outputDir: other, fontFamily: 'Other' },
+      ];
+      expect(await checkAllFonts(sets, os.tmpdir())).toEqual([
+        { name: 'Other', reason: 'Other.ttf is missing' },
+      ]);
+    } finally {
+      fs.rmSync(other, { recursive: true, force: true });
+    }
+  });
+
+  test('a missing file is named', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    fs.unlinkSync(path.join(outputDir, `${FONT_FAMILY}.glyphmap.json`));
+    expect(await checkAllFonts([makeIconSet()], os.tmpdir())).toEqual([
+      { name: FONT_FAMILY, reason: `${FONT_FAMILY}.glyphmap.json is missing` },
+    ]);
+  });
+
+  test('a glyphmap that is not valid JSON is named', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    fs.writeFileSync(
+      path.join(outputDir, `${FONT_FAMILY}.glyphmap.json`),
+      '<<<<<<< HEAD'
+    );
+    expect(await checkAllFonts([makeIconSet()], os.tmpdir())).toEqual([
+      {
+        name: FONT_FAMILY,
+        reason: `${FONT_FAMILY}.glyphmap.json is not valid JSON`,
+      },
+    ]);
+    expect(mockRunPipeline).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['without a fingerprint', () => ({ m: { f: STORED_FAMILY }, i: {} })],
+    ['without a family', () => ({ m: { h: inputHash }, i: {} })],
+    ['that is null', () => null],
+  ])('a glyphmap %s is named as incomplete', async (_label, glyphmap) => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    fs.writeFileSync(
+      path.join(outputDir, `${FONT_FAMILY}.glyphmap.json`),
+      JSON.stringify(glyphmap())
+    );
+    expect(await checkAllFonts([makeIconSet()], os.tmpdir())).toEqual([
+      {
+        name: FONT_FAMILY,
+        reason: `${FONT_FAMILY}.glyphmap.json is incomplete`,
+      },
+    ]);
+    expect(mockRunPipeline).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [
+      'an edited SVG',
+      () => fs.writeFileSync(path.join(inputDir, 'icon.svg'), `${SAMPLE_SVG} `),
+    ],
+    [
+      'a new library version',
+      () =>
+        jest
+          .spyOn(packageVersionModule, 'packageVersion')
+          .mockReturnValue('0.0.0-other'),
+    ],
+    [
+      'a new toolchain version',
+      () =>
+        jest
+          .spyOn(packageVersionModule, 'fontToolchainVersions')
+          .mockReturnValue(['@xmldom/xmldom@0.0.0']),
+    ],
+  ])(
+    '%s makes the set out of date when the build changes its files',
+    async (_label, change) => {
+      writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+      change();
+      try {
+        expect(await checkAllFonts([makeIconSet()], os.tmpdir())).toEqual([
+          {
+            name: FONT_FAMILY,
+            reason: 'its SVGs, options or installed versions changed',
+          },
+        ]);
+      } finally {
+        jest.restoreAllMocks();
+      }
+    }
+  );
+
+  test('changed inputs that build the same files keep the set up to date', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, 'old-hash');
+    mockBuildWriting('fake');
+    expect(await checkAllFonts([makeIconSet()], os.tmpdir())).toEqual([]);
+    expect(mockRunPipeline).toHaveBeenCalledTimes(1);
+  });
+
+  test('a changed option makes the set out of date', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    expect(
+      await checkAllFonts([makeIconSet({ upm: 2048 })], os.tmpdir())
+    ).toEqual([
+      {
+        name: FONT_FAMILY,
+        reason: 'its SVGs, options or installed versions changed',
+      },
+    ]);
+  });
+
+  test('a changed linking mode makes the set out of date', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash);
+    expect(
+      await checkAllFonts([makeIconSet({ linking: 'dynamic' })], os.tmpdir())
+    ).toEqual([
+      { name: FONT_FAMILY, reason: 'its linking changed to "dynamic"' },
+    ]);
+  });
+
+  test('turning web output on or off makes the set out of date', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash, 'static', false);
+    fs.writeFileSync(path.join(outputDir, `${FONT_FAMILY}.woff2`), 'fake');
+    expect(
+      await checkAllFonts([makeIconSet({ web: true })], os.tmpdir())
+    ).toEqual([{ name: FONT_FAMILY, reason: 'web output was turned on' }]);
+
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash, 'static', true);
+    expect(await checkAllFonts([makeIconSet()], os.tmpdir())).toEqual([
+      { name: FONT_FAMILY, reason: 'web output was turned off' },
+    ]);
+  });
+
+  test('a web set without its woff2 names the woff2', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, inputHash, 'static', true);
+    fs.unlinkSync(path.join(outputDir, `${FONT_FAMILY}.woff2`));
+    expect(
+      await checkAllFonts([makeIconSet({ web: true })], os.tmpdir())
+    ).toEqual([
+      { name: FONT_FAMILY, reason: `${FONT_FAMILY}.woff2 is missing` },
+    ]);
+  });
+
+  test('nothing is written to the project, whatever the state', async () => {
+    writeFakeOutputs(outputDir, FONT_FAMILY, 'stale-hash');
+    const before = outputSnapshot();
+
+    await checkAllFonts([makeIconSet()], os.tmpdir());
+
+    expect(outputSnapshot()).toEqual(before);
+    expect(mockRunPipeline.mock.calls[0]![1].outputDir).not.toBe(outputDir);
+  });
+
+  test('each out-of-date set is logged with its reason', async () => {
+    const fail = jest.fn();
+    const logger = {
+      start: () => {},
+      update: () => {},
+      succeed: () => {},
+      fail,
+      info: () => {},
+      warn: () => {},
+    } satisfies NanoLogger;
+
+    await checkAllFonts([makeIconSet()], os.tmpdir(), { logger });
+
+    expect(fail).toHaveBeenCalledWith(
+      `${FONT_FAMILY}.ttf is out of date: ${FONT_FAMILY}.ttf is missing`
+    );
   });
 });

@@ -12,6 +12,8 @@ export interface IconSetConfig {
   upm?: number;
   /** Safe zone inside UPM for glyphs (default upm * 1020 / 1024, i.e. 1020 at the default upm). Must not exceed upm. */
   safeZone?: number;
+  /** Max distance between the font's quadratic curves and the SVG curves, as a fraction of the em (default 1/512). Must be positive. */
+  curveTolerance?: number;
   /** First Unicode codepoint for glyphs (default 0xe900). Hex string or number. */
   startUnicode?: number | string;
   /**
@@ -76,6 +78,14 @@ export interface BuiltSymbolSet {
 export interface NanoIconsPluginOptions {
   iconSets?: IconSetConfig[];
   symbolSets?: SymbolSetConfig[];
+  /**
+   * Fail prebuild when a set's generated files are out of date, instead of regenerating them.
+   *
+   * - unset: on in CI (`CI` is set and not `false` or `0`) for the sets whose generated files exist; the others are built.
+   * - `true`: on for every set, also outside CI.
+   * - `false`: off.
+   */
+  frozen?: boolean;
 }
 
 /**
