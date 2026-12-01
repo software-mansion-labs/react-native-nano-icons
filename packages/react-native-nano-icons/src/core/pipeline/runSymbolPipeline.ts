@@ -20,7 +20,6 @@ export type SymbolsPipelineConfig = {
   name: string;
   /** Symbol name prefix, e.g. "nano" → "nano.home". */
   prefix: string;
-  /** `'content'` (default) or `'viewBox'`; see `SymbolSetConfig.fit`. */
   fit?: 'content' | 'viewBox';
 };
 

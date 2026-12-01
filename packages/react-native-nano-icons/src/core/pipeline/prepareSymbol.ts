@@ -15,7 +15,6 @@ export type SymbolTask = {
   filePath: string;
   setName: string;
   prefix: string;
-  /** `'content'` (default) or `'viewBox'`; see `SymbolSetConfig.fit`. */
   fit?: 'content' | 'viewBox';
 };
 
@@ -79,8 +78,8 @@ export async function prepareSymbol(
 
   const assetName = `${task.prefix}.${iconName}`;
   const svgFilename = `${assetName}.svg`;
-  const knockoutLayers = new Set<number>();
 
+  const knockoutLayers = new Set<number>();
   const { layers, monochrome } = resolveSymbolLayers(pathkit, drawable, {
     onKnockoutLayer: (index) => {
       knockoutLayers.add(index);
@@ -89,8 +88,6 @@ export async function prepareSymbol(
       );
     },
   });
-  // 'viewBox' keeps the padding each icon was drawn with, so a set drawn on one
-  // grid keeps its relative sizes; 'content' scales every icon to fill the box.
   const bounds =
     task.fit === 'viewBox'
       ? undefined
