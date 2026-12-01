@@ -18,13 +18,20 @@ import {
   packageVersion,
 } from '../src/utils/packageVersion';
 
+export type SymbolFit = 'content' | 'viewBox';
+
 export type SymbolSetConfig = {
   /** Folder of SVG files (relative to project root). */
   inputDir: string;
-  /** Set name; defaults to the inputDir basename. */
+  /** Set's name; defaults to the inputDir basename. */
   name?: string;
   /** Symbol name prefix (default "nano"): home.svg → "nano.home". */
   prefix?: string;
+  /**
+   * How each icon fills the symbol: `'content'` (default) scales its drawn shapes to
+   * the full height; `'viewBox'` keeps the padding of its SVG viewBox.
+   */
+  fit?: SymbolFit;
   /** Output dir; defaults to a sibling nanoicons folder next to inputDir. */
   outputDir?: string;
 };
@@ -126,6 +133,12 @@ function resolveSymbolSet(
   const inputDir = path.resolve(projectRoot, set.inputDir);
   const name = set.name ?? path.basename(inputDir);
   const prefix = set.prefix ?? DEFAULT_PREFIX;
+  const fit = set.fit ?? 'content';
+  if (fit !== 'content' && fit !== 'viewBox') {
+    throw new Error(
+      `[react-native-nano-icons] "${name}": "fit" must be "content" or "viewBox", got ${JSON.stringify(set.fit)}`
+    );
+  }
 
   if (!fs.existsSync(inputDir)) {
     throw new Error(
@@ -138,10 +151,10 @@ function resolveSymbolSet(
     : path.join(path.dirname(inputDir), 'nanoicons');
   const { hash: inputHash, svgHashByFile } = fingerprintSymbolDirSync(
     inputDir,
-    { prefix, ...versions }
+    { prefix, fit, ...versions }
   );
 
-  return { inputDir, name, prefix, outputDir, inputHash, svgHashByFile };
+  return { inputDir, name, prefix, fit, outputDir, inputHash, svgHashByFile };
 }
 
 /**
@@ -177,7 +190,7 @@ export async function checkAllSymbols(
   };
   const stale: StaleSet[] = [];
   for (const set of symbolSets) {
-    const { inputDir, name, prefix, outputDir, inputHash, svgHashByFile } =
+    const { inputDir, name, prefix, fit, outputDir, inputHash, svgHashByFile } =
       resolveSymbolSet(set, projectRoot, versions);
     if (
       options?.existingOnly &&
@@ -191,7 +204,7 @@ export async function checkAllSymbols(
       state.staleBecause === STALE_REASON.inputsChanged &&
       (await buildsSameOutputs(outputDir, `${name}.symbolmap.json`, (dir) =>
         runSymbolPipeline(
-          { name, prefix },
+          { name, prefix, fit },
           { inputDir, outputDir: dir },
           { inputHash, svgHashByFile }
         )
@@ -234,7 +247,7 @@ export async function buildAllSymbols(
 
   for (let i = 0; i < symbolSets.length; i++) {
     const set = symbolSets[i]!;
-    const { inputDir, name, prefix, outputDir, inputHash, svgHashByFile } =
+    const { inputDir, name, prefix, fit, outputDir, inputHash, svgHashByFile } =
       resolveSymbolSet(set, projectRoot, versions);
 
     if ('multicolor' in set) {
@@ -254,7 +267,7 @@ export async function buildAllSymbols(
     let out;
     try {
       out = await runSymbolPipeline(
-        { name, prefix },
+        { name, prefix, fit },
         { inputDir, outputDir },
         {
           logger,

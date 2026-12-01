@@ -4,7 +4,7 @@ import { shouldSkipPath } from '../glyph/parse';
 import type { PathKitModule } from '../pathkit/types';
 import { symbolsetContentsJson } from '../symbols/contents';
 import { contentBounds, resolveSymbolLayers } from '../symbols/layers';
-import { buildSymbolTemplate } from '../symbols/template';
+import { buildSymbolTemplate, isMulticolor } from '../symbols/template';
 import { buildVectorDrawableXml } from '../symbols/vectorDrawable';
 import { collectingLogger, type IconLog } from './prepareIcon';
 import { prepareSvgLayers } from './prepare';
@@ -15,6 +15,7 @@ export type SymbolTask = {
   filePath: string;
   setName: string;
   prefix: string;
+  fit?: 'content' | 'viewBox';
 };
 
 export type SymbolAsset = {
@@ -78,17 +79,22 @@ export async function prepareSymbol(
   const assetName = `${task.prefix}.${iconName}`;
   const svgFilename = `${assetName}.svg`;
 
+  const knockoutLayers = new Set<number>();
   const { layers, monochrome } = resolveSymbolLayers(pathkit, drawable, {
-    onKnockoutLayer: () =>
+    onKnockoutLayer: (index) => {
+      knockoutLayers.add(index);
       logger.info(
         `    ⊖ Knockout layer: hole in monochrome, own fill in original`
-      ),
+      );
+    },
   });
   const bounds =
-    contentBounds(
-      pathkit,
-      layers.map((l) => l.d)
-    ) ?? undefined;
+    task.fit === 'viewBox'
+      ? undefined
+      : (contentBounds(
+          pathkit,
+          layers.map((l) => l.d)
+        ) ?? undefined);
   result.asset = {
     assetName,
     assetDirName: `${assetName}.symbolset`,
@@ -100,7 +106,10 @@ export async function prepareSymbol(
       descriptiveName: assetName,
       logger,
     }),
-    contents: symbolsetContentsJson(svgFilename),
+    contents: symbolsetContentsJson(
+      svgFilename,
+      isMulticolor(drawable.filter((_, i) => !knockoutLayers.has(i)))
+    ),
     vdXml: buildVectorDrawableXml({
       layers: [{ d: monochrome, fill: null }],
       viewBox: prepared.viewBox,

@@ -40,10 +40,15 @@ export interface IconSetConfig {
 export interface SymbolSetConfig {
   /** Folder of SVG files (relative to project root). */
   inputDir: string;
-  /** Set name; defaults to the inputDir basename. */
+  /** Set's name; defaults to the inputDir basename. */
   name?: string;
   /** Symbol name prefix (default "nano"): home.svg → "nano.home". */
   prefix?: string;
+  /**
+   * How each icon fills the symbol: `'content'` (default) scales its drawn shapes to
+   * the full height; `'viewBox'` keeps the padding of its SVG viewBox.
+   */
+  fit?: 'content' | 'viewBox';
   /** Output dir; defaults to a sibling nanoicons folder next to inputDir. */
   outputDir?: string;
 }
