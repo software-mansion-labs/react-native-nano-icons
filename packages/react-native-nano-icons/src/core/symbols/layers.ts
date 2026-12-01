@@ -1,5 +1,13 @@
 import { parseColor } from '../../utils/parse';
-import type { PathKitModule } from '../pathkit/types';
+import {
+  approxSignedAreaFromContourCmds,
+  cmdsToPathData,
+  type Contour,
+  contourToPolyline,
+  orientedContours,
+  verbMap,
+} from '../pathkit/contours';
+import type { Cmd, PathKitModule, VerbMap } from '../pathkit/types';
 import {
   canonicalWinding,
   orientedPathData,
@@ -33,6 +41,7 @@ export type ResolvedSymbolLayers = {
 };
 
 const OPAQUE_ALPHA = 0.999;
+const MAX_GAP_WIDTH_PER_SIZE = 0.001;
 
 export function isKnockoutFill(fill: string | null): boolean {
   if (fill === null) return false;
@@ -144,6 +153,67 @@ function resolveWithKnockouts(
   return { layers: emitted, monochrome: canonicalWinding(PathKit, monochrome) };
 }
 
+function contoursOf(PathKit: PathKitModule, d: string): Contour[] {
+  const path = PathKit.FromSVGString(d);
+  if (!path) return [];
+  const contours = orientedContours(path.toCmds(), verbMap(PathKit));
+  path.delete?.();
+  return contours;
+}
+
+function perimeter(cmds: readonly Cmd[], V: VerbMap): number {
+  const points = contourToPolyline(cmds, V);
+  return points.reduce((sum, [x, y], i) => {
+    const [nextX, nextY] = points[(i + 1) % points.length]!;
+    return sum + Math.hypot(nextX - x, nextY - y);
+  }, 0);
+}
+
+function backLayerFillingGaps(
+  PathKit: PathKitModule,
+  layers: SymbolLayer[]
+): SymbolLayer[] {
+  const [back, ...front] = layers;
+  const bounds = contentBounds(
+    PathKit,
+    layers.map((layer) => layer.d)
+  );
+  if (!back || !bounds || !front.every((layer) => isOpaque(layer.fill))) {
+    return layers;
+  }
+  const V = verbMap(PathKit);
+  const area = ({ cmds }: Contour) => approxSignedAreaFromContourCmds(cmds, V);
+  const maxGapWidth = MAX_GAP_WIDTH_PER_SIZE * Math.max(bounds[2], bounds[3]);
+  const isGap = (piece: Contour) =>
+    (2 * area(piece)) / perimeter(piece.cmds, V) < maxGapWidth;
+  const pathData = ({ cmds }: Contour) => cmdsToPathData(cmds, V);
+  const ops = pathOps(PathKit);
+  const ink = canonicalWinding(
+    PathKit,
+    layers.map((layer) => layer.d).join(' ')
+  );
+  const filledBack = layers
+    .flatMap((layer) => contoursOf(PathKit, layer.d))
+    .filter((contour) => area(contour) < 0)
+    .map(pathData)
+    .reduce((backD, hole) => {
+      const uncovered = contoursOf(PathKit, ops.difference(hole, ink)).filter(
+        (piece) => area(piece) > 0
+      );
+      const realHoles = uncovered.filter((piece) => !isGap(piece));
+      if (realHoles.length === uncovered.length) return backD;
+      const holeExceptReal = ops.difference(
+        hole,
+        realHoles.map(pathData).join(' ')
+      );
+      if (realHoles.length > 0 && holeExceptReal === hole) return backD;
+      return ops.union(backD, holeExceptReal);
+    }, back.d);
+  return filledBack === back.d
+    ? layers
+    : [{ ...back, d: filledBack }, ...front];
+}
+
 function resolveStacked(
   PathKit: PathKitModule,
   layers: SymbolLayerInput[]
@@ -153,9 +223,10 @@ function resolveStacked(
     const oriented = canonicalWinding(PathKit, d);
     if (oriented.trim() !== '') emitted.push({ d: oriented, fill });
   }
+  const closed = backLayerFillingGaps(PathKit, emitted);
   return {
-    layers: emitted,
-    monochrome: emitted.map((layer) => layer.d).join(' '),
+    layers: closed,
+    monochrome: closed.map((layer) => layer.d).join(' '),
   };
 }
 

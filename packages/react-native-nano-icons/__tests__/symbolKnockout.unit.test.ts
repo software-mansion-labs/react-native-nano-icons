@@ -24,6 +24,7 @@ import {
   KNOCKOUT_MARKER_FILL,
   markKnockoutFills,
 } from '../src/core/symbols/knockout';
+import { resolveSymbolLayers } from '../src/core/symbols/layers';
 import { loadPathKit } from './helpers/geometry';
 
 const svg = (body: string) =>
@@ -239,6 +240,23 @@ describe('stacked layers', () => {
     const layers = templateLayers(assets.translucentOverKnockout);
     expect(area(layers[layers.length - 1]!)).toBeCloseTo(1600, 0);
   });
+
+  test('a sub-pixel gap between layers is closed and a real hole beside it is kept', () => {
+    const back = {
+      d: 'M0 0H100V100H0ZM20 20V80.05H80V20Z',
+      fill: 'rgba(0,0,0,0.3)',
+    };
+    const solid = resolveSymbolLayers(PathKit, [
+      back,
+      { d: 'M20 20H80V80H20Z', fill: null },
+    ]);
+    const ring = resolveSymbolLayers(PathKit, [
+      back,
+      { d: 'M20 20H80V80H20ZM40 40V60H60V40Z', fill: null },
+    ]);
+    expect(area(solid.monochrome)).toBeCloseTo(10000, 0);
+    expect(area(ring.monochrome)).toBeCloseTo(10000 - 400, 0);
+  });
 });
 
 describe('stacked real icons', () => {
@@ -260,7 +278,9 @@ describe('stacked real icons', () => {
         },
         PathKit
       );
-      expect(joinMismatch(result.asset!)).toBeLessThan(0.05);
+      expect(drawablePaths(result.asset!.vdXml)[0]).toBe(
+        monochromeJoin(result.asset!)
+      );
     }
   );
 });
