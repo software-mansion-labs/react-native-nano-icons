@@ -21,6 +21,7 @@ export type SymbolsPipelineConfig = {
   /** Symbol name prefix, e.g. "nano" → "nano.home". */
   prefix: string;
   fit?: 'content' | 'viewBox';
+  scale?: number;
 };
 
 export type SymbolsPipelinePaths = {
@@ -134,6 +135,7 @@ export async function runSymbolPipeline(
       setName: config.name,
       prefix: config.prefix,
       fit: config.fit ?? 'content',
+      scale: config.scale ?? 1,
     })),
     options?.concurrency ?? defaultConcurrency(),
     options?.preparedSvgCache,

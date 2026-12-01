@@ -16,6 +16,7 @@ export type SymbolTask = {
   setName: string;
   prefix: string;
   fit?: 'content' | 'viewBox';
+  scale?: number;
 };
 
 export type SymbolAsset = {
@@ -88,13 +89,12 @@ export async function prepareSymbol(
       );
     },
   });
-  const bounds =
-    task.fit === 'viewBox'
-      ? undefined
-      : (contentBounds(
-          pathkit,
-          layers.map((l) => l.d)
-        ) ?? undefined);
+  const ink =
+    contentBounds(
+      pathkit,
+      layers.map((l) => l.d)
+    ) ?? undefined;
+  const bounds = task.fit === 'viewBox' ? undefined : ink;
   result.asset = {
     assetName,
     assetDirName: `${assetName}.symbolset`,
@@ -103,6 +103,7 @@ export async function prepareSymbol(
       layers,
       viewBox: prepared.viewBox,
       contentBounds: bounds,
+      scale: task.scale,
       descriptiveName: assetName,
       logger,
     }),
@@ -114,11 +115,15 @@ export async function prepareSymbol(
       layers: [{ d: monochrome, fill: null }],
       viewBox: prepared.viewBox,
       contentBounds: bounds,
+      scale: task.scale,
+      inkBounds: ink,
     }),
     vdOriginalXml: buildVectorDrawableXml({
       layers,
       viewBox: prepared.viewBox,
       contentBounds: bounds,
+      scale: task.scale,
+      inkBounds: ink,
     }),
   };
 

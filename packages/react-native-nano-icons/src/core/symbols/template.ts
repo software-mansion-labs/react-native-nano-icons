@@ -115,11 +115,19 @@ export function buildSymbolTemplate(opts: {
   viewBox: [number, number, number, number];
   /** Tight content box `[x, y, w, h]`; used instead of the viewBox when given. */
   contentBounds?: [number, number, number, number];
+  scale?: number;
   /** Shown in the template's Notes group. */
   descriptiveName?: string;
   logger?: NanoLogger;
 }): string {
-  const { layers, viewBox, contentBounds, descriptiveName, logger } = opts;
+  const {
+    layers,
+    viewBox,
+    contentBounds,
+    scale: glyphScale = 1,
+    descriptiveName,
+    logger,
+  } = opts;
   // Fit the content box, not the padded viewBox; fall back to viewBox.
   const [bx, by, bw, bh] = contentBounds ?? viewBox;
 
@@ -127,7 +135,8 @@ export function buildSymbolTemplate(opts: {
   const safeBh = bh === 0 ? 1 : bh;
 
   // Fit to cap-band height, clamped so wide glyphs don't overlap the next column.
-  let scale = (contentBounds ? GLYPH_HEIGHT : EM_HEIGHT) / safeBh;
+  let scale =
+    ((contentBounds ? GLYPH_HEIGHT : EM_HEIGHT) * glyphScale) / safeBh;
   if (safeBw * scale > MAX_GLYPH_WIDTH) {
     scale = MAX_GLYPH_WIDTH / safeBw;
     logger?.info(

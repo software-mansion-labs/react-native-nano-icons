@@ -651,6 +651,7 @@ Each entry of `symbolSets` generates one set of [native symbols](#-native-symbol
 | `name`       | `string`  | No       | Folder name    | Set name, used for output filenames and the generated typed manifest.                                    |
 | `prefix`     | `string`  | No       | `nano`         | Symbol-name prefix: `home.svg` → `nano.home` (iOS) / `nano_home` (Android). On Android, names are lowercased and other characters become `_`. Sets that share a prefix and a file name overwrite each other. |
 | `fit`        | `'content' \| 'viewBox'` | No | `'content'` | How each icon fills its symbol and drawable. `'content'` scales the drawn shapes to the full height. `'viewBox'` keeps the padding of the SVG's `viewBox`, so a set drawn on one grid (for example 24×24) keeps its relative sizes, and sizes the `viewBox` like an SF Symbol's em square (iOS) or a 24 dp Material icon (Android). |
+| `scale`      | `number`  | No       | `1`            | Size of every icon in the set. With `fit: 'viewBox'`, `1` matches the size of SF Symbols and `0.9` draws icons 10% smaller. On Android an icon can't grow past its 24 dp box, so values above `1` only use the padding around the drawing. |
 | `outputDir`  | `string`  | No       | Sibling `nanoicons` folder | Path where the generated artifacts are written, relative to the folder of `.nanoicons.json` or the app config. Defaults to a `nanoicons` folder next to `inputDir`. |
 
 ### `nativeNanoSymbol()`

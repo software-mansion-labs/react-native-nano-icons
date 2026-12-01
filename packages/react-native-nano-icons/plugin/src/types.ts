@@ -49,6 +49,12 @@ export interface SymbolSetConfig {
    * the full height; `'viewBox'` keeps the padding of its SVG viewBox.
    */
   fit?: 'content' | 'viewBox';
+  /**
+   * Size of every icon in the set (default 1). With `fit: 'viewBox'`, 1 matches the size
+   * of SF Symbols. On Android an icon can't grow past its 24 dp box, so values above 1
+   * only use the padding around the drawing.
+   */
+  scale?: number;
   /** Output dir; defaults to a sibling nanoicons folder next to inputDir. */
   outputDir?: string;
 }

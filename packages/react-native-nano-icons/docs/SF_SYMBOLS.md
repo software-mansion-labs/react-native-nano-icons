@@ -181,7 +181,7 @@ Geometry constants (validated against Xcode 26's `actool` and runtime rendering)
 
 ```
 box = fit === 'viewBox' ? viewBox : contentBounds
-height = fit === 'viewBox' ? 70 * 2048 / 1443 : 70   // 1 em (SF Pro cap height is 1443/2048 em) or the cap band
+height = (fit === 'viewBox' ? 70 * 2048 / 1443 : 70) * scale   // 1 em (SF Pro cap height is 1443/2048 em) or the cap band, times the set's scale
 scale = height / box.height
 if (box.width * scale > 160)                 // columns are 200 apart — clamp very
   scale = 160 / box.width                    // wide glyphs so variants can't overlap
