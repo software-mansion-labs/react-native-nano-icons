@@ -57,7 +57,7 @@ const DEFAULT_PREFIX = 'nano';
 const STALE_REASON = {
   missing: (file: string) => `${file} is missing`,
   invalidJson: (file: string) => `${file} is not valid JSON`,
-  inputsChanged: 'its SVGs, prefix or installed versions changed',
+  inputsChanged: 'its SVGs, options or installed versions changed',
 } as const;
 
 type SymbolOutputState = { built: BuiltSymbolSet } | { staleBecause: string };

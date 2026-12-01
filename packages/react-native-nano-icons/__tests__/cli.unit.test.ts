@@ -382,7 +382,7 @@ describe('cli main', () => {
       mockCheckAllSymbols.mockReturnValue([
         {
           name: 'tabicons',
-          reason: 'its SVGs, prefix or installed versions changed',
+          reason: 'its SVGs, options or installed versions changed',
         },
       ]);
 

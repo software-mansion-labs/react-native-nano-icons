@@ -206,7 +206,7 @@ describe('check against a real build', () => {
     expect(await checkAllSymbols(symbolSets, projectRoot)).toEqual([
       {
         name: 'tabs',
-        reason: 'its SVGs, prefix or installed versions changed',
+        reason: 'its SVGs, options or installed versions changed',
       },
     ]);
     expect(snapshot(projectRoot)).toEqual(edited);
