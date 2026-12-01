@@ -37,6 +37,29 @@ function fillAttrs(fill: string | null): string {
   return a < 1 ? `${color} android:fillAlpha="${Number(a.toFixed(4))}"` : color;
 }
 
+function scaledBox(
+  box: [number, number, number, number],
+  scale: number,
+  ink?: [number, number, number, number]
+): [number, number, number, number] {
+  if (scale === 1) return box;
+  const [x, y, w, h] = box;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  let s = scale;
+  if (s > 1 && ink) {
+    const [ix, iy, iw, ih] = ink;
+    const inkHalfWidth = Math.max(cx - ix, ix + iw - cx);
+    const inkHalfHeight = Math.max(cy - iy, iy + ih - cy);
+    const largestScaleKeepingInk = Math.min(
+      w / (2 * inkHalfWidth),
+      h / (2 * inkHalfHeight)
+    );
+    s = Math.max(1, Math.min(s, largestScaleKeepingInk));
+  }
+  return [cx - w / s / 2, cy - h / s / 2, w / s, h / s];
+}
+
 /**
  * VectorDrawable XML from z-ordered layers. `contentBounds` (tight `[x,y,w,h]`,
  * defaults to viewBox) sets the viewport so padding doesn't shrink the icon.
@@ -46,9 +69,15 @@ export function buildVectorDrawableXml(opts: {
   viewBox: [number, number, number, number];
   /** Tight content box `[x, y, w, h]`; used instead of the viewBox when given. */
   contentBounds?: [number, number, number, number];
+  scale?: number;
+  inkBounds?: [number, number, number, number];
 }): string {
-  const { layers, viewBox, contentBounds } = opts;
-  const [bx, by, bw0, bh0] = contentBounds ?? viewBox;
+  const { layers, viewBox, contentBounds, scale = 1, inkBounds } = opts;
+  const [bx, by, bw0, bh0] = scaledBox(
+    contentBounds ?? viewBox,
+    scale,
+    inkBounds
+  );
   const bw = bw0 === 0 ? 1 : bw0;
   const bh = bh0 === 0 ? 1 : bh0;
 

@@ -16,6 +16,7 @@ export type FingerprintInputs = {
 export type SymbolFingerprintInputs = {
   prefix: string;
   fit?: 'content' | 'viewBox';
+  scale?: number;
   version: string;
   toolchain: readonly string[];
 };
@@ -54,6 +55,7 @@ export function fingerprintSymbolDirSync(
     'symbol',
     inputs.prefix,
     inputs.fit ?? 'content',
+    inputs.scale ?? 1,
     inputs.version,
     inputs.toolchain,
   ]);

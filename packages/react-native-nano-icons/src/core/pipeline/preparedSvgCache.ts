@@ -21,7 +21,7 @@ export function preparedSvgCacheKey(
       .update(fs.readFileSync(task.filePath))
       .digest('hex');
   if (task.kind === 'symbol') {
-    return `symbol:${task.setName}:${task.file}:${task.prefix}:${task.fit ?? 'content'}:${contentHash}`;
+    return `symbol:${task.setName}:${task.file}:${task.prefix}:${task.fit ?? 'content'}:${task.scale ?? 1}:${contentHash}`;
   }
   return `${task.file}:${task.upm}:${task.safeZone}:${task.curveTolerance}:${contentHash}`;
 }

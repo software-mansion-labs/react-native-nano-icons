@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { fingerprintSymbolSets } from '../cli/buildSymbols';
 import type { PathKitModule } from '../src/core/pathkit/types';
 import { preparedSvgCacheKey } from '../src/core/pipeline/preparedSvgCache';
 import {
@@ -36,7 +37,8 @@ let tempDir: string;
 
 async function build(
   name: IconName,
-  fit?: 'content' | 'viewBox'
+  fit?: 'content' | 'viewBox',
+  scale?: number
 ): Promise<SymbolAsset> {
   const result = await prepareSymbol(
     {
@@ -46,6 +48,7 @@ async function build(
       setName: 'fit',
       prefix: 'nano',
       fit,
+      scale,
     },
     PathKit
   );
@@ -139,5 +142,67 @@ describe('currentColor in the multicolor rendering', () => {
   test('a knockout or the same colour written two ways stays template', async () => {
     expect(renderingIntent(await build('cutout'))).toBe('template');
     expect(renderingIntent(await build('mixedBlack'))).toBe('template');
+  });
+});
+
+describe('symbol scale', () => {
+  const EM = (70 * 2048) / 1443;
+
+  test('multiplies the symbol height in both fits', async () => {
+    expect(templateScale(await build('menu', 'viewBox', 0.5))).toBeCloseTo(
+      (0.5 * EM) / 24,
+      2
+    );
+    expect(templateScale(await build('menu', 'content', 0.5))).toBeCloseTo(
+      (0.5 * 70) / 12,
+      2
+    );
+  });
+
+  test('grows the drawable viewport around its centre to shrink the icon', async () => {
+    const square = await build('square', 'viewBox', 0.5);
+    expect(viewport(square.vdXml)).toEqual([48, 48]);
+    expect(viewport(square.vdOriginalXml)).toEqual([48, 48]);
+  });
+
+  test('never crops the drawing to grow it on Android', async () => {
+    expect(viewport((await build('square', 'viewBox', 2)).vdXml)).toEqual([
+      20, 20,
+    ]);
+    expect(viewport((await build('menu', 'content', 2)).vdXml)).toEqual([
+      18, 12,
+    ]);
+  });
+
+  test('leaves the output unchanged at 1', async () => {
+    const plain = await build('square', 'viewBox');
+    const one = await build('square', 'viewBox', 1);
+    expect(one.svg).toBe(plain.svg);
+    expect(one.vdXml).toBe(plain.vdXml);
+  });
+
+  test('is part of the prepared-SVG cache key and the set fingerprint', () => {
+    const task = {
+      kind: 'symbol' as const,
+      file: 'menu.svg',
+      filePath: path.join(tempDir, 'menu.svg'),
+      setName: 'fit',
+      prefix: 'nano',
+    };
+    expect(preparedSvgCacheKey({ ...task, scale: 0.9 }, 'h')).not.toBe(
+      preparedSvgCacheKey(task, 'h')
+    );
+    const inputs = { prefix: 'nano', version: '1.0.0', toolchain: [] };
+    expect(
+      fingerprintSymbolDirSync(tempDir, { ...inputs, scale: 0.9 }).hash
+    ).not.toBe(fingerprintSymbolDirSync(tempDir, inputs).hash);
+  });
+
+  test('rejects a scale that is not a positive number', () => {
+    for (const scale of [0, -1, Number.NaN, '0.9' as unknown as number]) {
+      expect(() =>
+        fingerprintSymbolSets([{ inputDir: tempDir, scale }], '/')
+      ).toThrow('"scale" must be a positive number');
+    }
   });
 });
