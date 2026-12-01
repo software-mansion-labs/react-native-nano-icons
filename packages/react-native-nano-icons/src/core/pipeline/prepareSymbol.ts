@@ -79,12 +79,15 @@ export async function prepareSymbol(
 
   const assetName = `${task.prefix}.${iconName}`;
   const svgFilename = `${assetName}.svg`;
+  const knockoutLayers = new Set<number>();
 
   const { layers, monochrome } = resolveSymbolLayers(pathkit, drawable, {
-    onKnockoutLayer: () =>
+    onKnockoutLayer: (index) => {
+      knockoutLayers.add(index);
       logger.info(
         `    ⊖ Knockout layer: hole in monochrome, own fill in original`
-      ),
+      );
+    },
   });
   // 'viewBox' keeps the padding each icon was drawn with, so a set drawn on one
   // grid keeps its relative sizes; 'content' scales every icon to fill the box.
@@ -106,7 +109,10 @@ export async function prepareSymbol(
       descriptiveName: assetName,
       logger,
     }),
-    contents: symbolsetContentsJson(svgFilename, isMulticolor(layers)),
+    contents: symbolsetContentsJson(
+      svgFilename,
+      isMulticolor(drawable.filter((_, i) => !knockoutLayers.has(i)))
+    ),
     vdXml: buildVectorDrawableXml({
       layers: [{ d: monochrome, fill: null }],
       viewBox: prepared.viewBox,

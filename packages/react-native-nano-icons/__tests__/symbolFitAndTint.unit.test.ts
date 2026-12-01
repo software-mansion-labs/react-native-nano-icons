@@ -24,6 +24,9 @@ const ICONS = {
   dot:
     '<path d="M4 4h12v16H4z" fill="currentColor"/>' +
     '<circle cx="19" cy="5" r="3" fill="#EF4444"/>',
+  cutout:
+    '<path d="M2 2h20v20H2z"/><circle cx="12" cy="12" r="4" fill="#fff"/>',
+  mixedBlack: '<path d="M2 2h9v20H2z"/><path d="M13 2h9v20h-9z" fill="#000"/>',
 } as const;
 
 type IconName = keyof typeof ICONS;
@@ -131,5 +134,10 @@ describe('currentColor in the multicolor rendering', () => {
   test('a symbol drawn in more than one colour asks for multicolor, one colour stays template', async () => {
     expect(renderingIntent(await build('dot'))).toBe('multicolor');
     expect(renderingIntent(await build('menu'))).toBe('template');
+  });
+
+  test('a knockout or the same colour written two ways stays template', async () => {
+    expect(renderingIntent(await build('cutout'))).toBe('template');
+    expect(renderingIntent(await build('mixedBlack'))).toBe('template');
   });
 });

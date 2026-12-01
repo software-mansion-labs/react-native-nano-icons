@@ -72,7 +72,9 @@ export function isTintFill(fill: string | null): boolean {
 /** More than one distinct fill: the symbol is meant to be seen in colour. */
 export function isMulticolor(layers: SymbolTemplateLayer[]): boolean {
   return (
-    new Set(layers.map((l) => (l.fill ?? '').trim().toLowerCase())).size > 1
+    new Set(
+      layers.map((l) => (isTintFill(l.fill) ? 'tint' : multicolorStyle(l.fill)))
+    ).size > 1
   );
 }
 
