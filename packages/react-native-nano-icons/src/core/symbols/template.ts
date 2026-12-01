@@ -20,6 +20,9 @@ const CAP_CENTER = (CAPLINE_Y + BASELINE_Y) / 2; // 111
 // fill their optical box instead of rendering small inside a padded viewBox.
 const GLYPH_HEIGHT = CAP_BAND;
 
+const SF_PRO_CAP_HEIGHT_PER_EM = 1443 / 2048;
+const EM_HEIGHT = CAP_BAND / SF_PRO_CAP_HEIGHT_PER_EM;
+
 const VARIANT_CENTERS: ReadonlyArray<readonly [name: string, cx: number]> = [
   ['Ultralight', 265],
   ['Regular', 465],
@@ -122,7 +125,7 @@ export function buildSymbolTemplate(opts: {
   const safeBh = bh === 0 ? 1 : bh;
 
   // Fit to cap-band height, clamped so wide glyphs don't overlap the next column.
-  let scale = GLYPH_HEIGHT / safeBh;
+  let scale = (contentBounds ? GLYPH_HEIGHT : EM_HEIGHT) / safeBh;
   if (safeBw * scale > MAX_GLYPH_WIDTH) {
     scale = MAX_GLYPH_WIDTH / safeBw;
     logger?.info(

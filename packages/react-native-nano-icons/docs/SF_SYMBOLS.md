@@ -180,17 +180,19 @@ Geometry constants (validated against Xcode 26's `actool` and runtime rendering)
 ### Placement math
 
 ```
-scale = 70 / viewBox.height                  // fit-to-height into the cap band
-if (viewBox.width * scale > 160)             // columns are 200 apart — clamp very
-  scale = 160 / viewBox.width                // wide glyphs so variants can't overlap
+box = fit === 'viewBox' ? viewBox : contentBounds
+height = fit === 'viewBox' ? 70 * 2048 / 1443 : 70   // 1 em (SF Pro cap height is 1443/2048 em) or the cap band
+scale = height / box.height
+if (box.width * scale > 160)                 // columns are 200 apart — clamp very
+  scale = 160 / box.width                    // wide glyphs so variants can't overlap
 
 tx = columnCenter − scaledWidth / 2          // center horizontally per column
-ty = 76 + (70 − scaledHeight) / 2            // center vertically in the cap band
+ty = 111 − scaledHeight / 2                  // center on the cap-band midline
 ```
 
 Each variant group gets a single affine `transform="matrix(s,0,0,s, tx − vx·s, ty − vy·s)"` (handles non-zero viewBox origins), and its margin guides are tightened to the scaled glyph bounds — the margins define the symbol's advance/optical box, analogous to the font pipeline's `advanceWidth`.
 
-Fit-to-height mirrors `computePlacement()` in the font pipeline, so an icon set renders at consistent visual height in both output formats.
+With `fit: 'viewBox'` the viewBox is 1 em, as `computePlacement()` makes it in the font pipeline, so a set renders at the same size as its font icons and as SF Symbols. The default `'content'` fit scales each icon's drawn shapes to the cap band instead.
 
 ### Why three duplicated weight sources
 

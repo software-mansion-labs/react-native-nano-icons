@@ -89,7 +89,7 @@ describe('symbol fit', () => {
     const menu = await build('menu', 'viewBox');
     const square = await build('square', 'viewBox');
     expect(templateScale(menu)).toBeCloseTo(templateScale(square), 3);
-    expect(templateScale(menu)).toBeCloseTo(70 / 24, 2);
+    expect(templateScale(menu)).toBeCloseTo((70 * 2048) / 1443 / 24, 2);
   });
 
   test("'viewBox' keeps the viewBox as both drawables' viewport", async () => {
