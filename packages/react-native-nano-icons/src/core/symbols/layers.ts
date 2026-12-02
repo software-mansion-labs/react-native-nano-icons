@@ -10,7 +10,8 @@ import {
 import type { Cmd, PathKitModule, VerbMap } from '../pathkit/types';
 import {
   canonicalWinding,
-  orientedPathData,
+  pathOpData,
+  reversedContour,
   reversedWinding,
 } from '../pathkit/winding';
 
@@ -41,6 +42,7 @@ export type ResolvedSymbolLayers = {
 };
 
 const OPAQUE_ALPHA = 0.999;
+// Widest misalignment gap, as a share of the icon size.
 const MAX_GAP_WIDTH_PER_SIZE = 0.001;
 
 export function isKnockoutFill(fill: string | null): boolean {
@@ -59,41 +61,39 @@ function knockoutFlags(layers: SymbolLayerInput[]): boolean[] {
   return whiteFlags.some((w) => !w) ? whiteFlags : layers.map(() => false);
 }
 
+// Boolean ops on path data; a failed op returns its first operand.
 function pathOps(PathKit: PathKitModule) {
-  const Ops = PathKit.PathOp ?? {};
-  const run = (a: string, b: string, op: number): string => {
-    if (a.trim() === '') return op === (Ops.UNION ?? 1) ? b : '';
-    if (b.trim() === '') return op === (Ops.INTERSECT ?? 2) ? '' : a;
-    const pa = PathKit.FromSVGString(a);
-    const pb = PathKit.FromSVGString(b);
-    const out = pa && pb ? PathKit.MakeFromOp(pa, pb, op) : null;
-    pa?.delete?.();
-    pb?.delete?.();
-    if (!out) return a;
-    const d = orientedPathData(PathKit, out);
-    out.delete?.();
-    return d;
-  };
   return {
-    difference: (a: string, b: string) => run(a, b, Ops.DIFFERENCE ?? 0),
-    union: (a: string, b: string) => run(a, b, Ops.UNION ?? 1),
-    intersect: (a: string, b: string) => run(a, b, Ops.INTERSECT ?? 2),
+    difference: (a: string, b: string) =>
+      a.trim() === '' || b.trim() === ''
+        ? a
+        : (pathOpData(PathKit, a, b, 'difference') ?? a),
+    intersect: (a: string, b: string) =>
+      a.trim() === '' || b.trim() === ''
+        ? ''
+        : (pathOpData(PathKit, a, b, 'intersect') ?? a),
   };
 }
 
+// Joins canonically wound paths into one path filling their union.
+function joined(...ds: string[]): string {
+  return ds.filter((d) => d.trim() !== '').join(' ');
+}
+
+// Resolves icons that have knockout layers.
 function resolveWithKnockouts(
   PathKit: PathKitModule,
   layers: SymbolLayerInput[],
   flags: boolean[],
+  touchTolerance: number | undefined,
   onKnockoutLayer?: (index: number) => void
 ): ResolvedSymbolLayers {
   const ops = pathOps(PathKit);
-  const visible: string[] = new Array(layers.length).fill('');
-  const knockoutFootprint = layers.reduce(
-    (footprint, layer, i) =>
-      flags[i] ? ops.union(footprint, layer.d) : footprint,
-    ''
+  const drawn = layers.map((layer) =>
+    canonicalWinding(PathKit, layer.d, touchTolerance)
   );
+  const visible: string[] = new Array(layers.length).fill('');
+  const knockoutFootprint = joined(...drawn.filter((_, i) => flags[i]));
 
   let aboveAll = '';
   let knockoutsAbove = '';
@@ -101,58 +101,71 @@ function resolveWithKnockouts(
   let translucentInkAbove = '';
 
   for (let i = layers.length - 1; i >= 0; i--) {
-    const { d, fill } = layers[i]!;
+    const d = drawn[i]!;
     if (flags[i]) {
       visible[i] = ops.difference(
         d,
         translucentInkAbove === ''
           ? aboveAll
-          : ops.union(opaqueInkAbove, knockoutsAbove)
+          : joined(opaqueInkAbove, knockoutsAbove)
       );
-      knockoutsAbove = ops.union(knockoutsAbove, d);
-      aboveAll = ops.union(aboveAll, d);
+      knockoutsAbove = joined(knockoutsAbove, d);
+      aboveAll = joined(aboveAll, d);
       continue;
     }
-    aboveAll = ops.union(aboveAll, d);
+    aboveAll = joined(aboveAll, d);
     const covered =
       translucentInkAbove === ''
         ? opaqueInkAbove
-        : ops.union(
+        : joined(
             opaqueInkAbove,
             ops.intersect(translucentInkAbove, knockoutFootprint)
           );
     visible[i] = ops.difference(d, covered);
-    if (isOpaque(fill)) {
-      opaqueInkAbove = ops.union(opaqueInkAbove, d);
+    if (isOpaque(layers[i]!.fill)) {
+      opaqueInkAbove = joined(opaqueInkAbove, d);
     } else {
-      translucentInkAbove = ops.union(translucentInkAbove, d);
+      translucentInkAbove = joined(translucentInkAbove, d);
     }
   }
 
   const emitted: SymbolLayer[] = [];
-  let monochrome = '';
   layers.forEach((layer, i) => {
     const region = visible[i]!;
     if (region.trim() === '') return;
     if (!flags[i]) {
-      emitted.push({ d: canonicalWinding(PathKit, region), fill: layer.fill });
-      monochrome = ops.union(monochrome, region);
+      emitted.push({
+        d: canonicalWinding(PathKit, region, touchTolerance),
+        fill: layer.fill,
+      });
       return;
     }
-    const inside = ops.intersect(region, monochrome);
-    const outside = ops.difference(region, monochrome);
-    const parts = [
-      inside.trim() === '' ? '' : reversedWinding(PathKit, inside),
-      outside.trim() === '' ? '' : canonicalWinding(PathKit, outside),
-    ].filter((part) => part !== '');
-    if (inside.trim() !== '') onKnockoutLayer?.(i);
-    emitted.push({ d: parts.join(' '), fill: layer.fill });
-    monochrome = ops.union(ops.difference(monochrome, inside), outside);
+    const emit = (d: string) => emitted.push({ d, fill: layer.fill });
+    const ink = joined(...emitted.map((below) => below.d));
+    if (ink === '') {
+      emit(canonicalWinding(PathKit, region, touchTolerance));
+      return;
+    }
+    const inside = pathOpData(PathKit, region, ink, 'intersect');
+    const outside = pathOpData(PathKit, region, ink, 'difference');
+    if (inside === null || outside === null) {
+      onKnockoutLayer?.(i);
+      emit(reversedWinding(PathKit, region, touchTolerance));
+      return;
+    }
+    if (inside !== '') onKnockoutLayer?.(i);
+    emit(
+      joined(
+        reversedWinding(PathKit, inside, touchTolerance),
+        canonicalWinding(PathKit, outside, touchTolerance)
+      )
+    );
   });
 
-  return { layers: emitted, monochrome: canonicalWinding(PathKit, monochrome) };
+  return { layers: emitted, monochrome: joined(...emitted.map((l) => l.d)) };
 }
 
+// Contours of a path: outlines positive area, holes negative.
 function contoursOf(PathKit: PathKitModule, d: string): Contour[] {
   const path = PathKit.FromSVGString(d);
   if (!path) return [];
@@ -161,6 +174,7 @@ function contoursOf(PathKit: PathKitModule, d: string): Contour[] {
   return contours;
 }
 
+// Length of a contour.
 function perimeter(cmds: readonly Cmd[], V: VerbMap): number {
   const points = contourToPolyline(cmds, V);
   return points.reduce((sum, [x, y], i) => {
@@ -169,9 +183,11 @@ function perimeter(cmds: readonly Cmd[], V: VerbMap): number {
   }, 0);
 }
 
+// Extends the back layer over misalignment gaps between layers.
 function backLayerFillingGaps(
   PathKit: PathKitModule,
-  layers: SymbolLayer[]
+  layers: SymbolLayer[],
+  touchTolerance: number | undefined
 ): SymbolLayer[] {
   const [back, ...front] = layers;
   const bounds = contentBounds(
@@ -184,46 +200,51 @@ function backLayerFillingGaps(
   const V = verbMap(PathKit);
   const area = ({ cmds }: Contour) => approxSignedAreaFromContourCmds(cmds, V);
   const maxGapWidth = MAX_GAP_WIDTH_PER_SIZE * Math.max(bounds[2], bounds[3]);
-  const isGap = (piece: Contour) =>
-    (2 * area(piece)) / perimeter(piece.cmds, V) < maxGapWidth;
   const pathData = ({ cmds }: Contour) => cmdsToPathData(cmds, V);
+  const reversed = ({ cmds }: Contour) =>
+    cmdsToPathData(reversedContour(cmds, V), V);
   const ops = pathOps(PathKit);
   const ink = canonicalWinding(
     PathKit,
-    layers.map((layer) => layer.d).join(' ')
+    layers.map((layer) => layer.d).join(' '),
+    touchTolerance
   );
-  const filledBack = layers
-    .flatMap((layer) => contoursOf(PathKit, layer.d))
-    .filter((contour) => area(contour) < 0)
-    .map(pathData)
-    .reduce((backD, hole) => {
-      const uncovered = contoursOf(PathKit, ops.difference(hole, ink)).filter(
-        (piece) => area(piece) > 0
-      );
-      const realHoles = uncovered.filter((piece) => !isGap(piece));
-      if (realHoles.length === uncovered.length) return backD;
-      const holeExceptReal = ops.difference(
-        hole,
-        realHoles.map(pathData).join(' ')
-      );
-      if (realHoles.length > 0 && holeExceptReal === hole) return backD;
-      return ops.union(backD, holeExceptReal);
-    }, back.d);
-  return filledBack === back.d
+  const patches: string[] = [];
+  for (const layer of layers) {
+    for (const hole of contoursOf(PathKit, layer.d)) {
+      if (area(hole) >= 0) continue;
+      const uncovered = ops.difference(pathData(hole), ink);
+      const realHoles: string[] = [];
+      let hasGap = false;
+      for (const piece of contoursOf(PathKit, uncovered)) {
+        const pieceArea = area(piece);
+        if (pieceArea <= 0) continue;
+        if ((2 * pieceArea) / perimeter(piece.cmds, V) < maxGapWidth) {
+          hasGap = true;
+        } else {
+          realHoles.push(reversed(piece));
+        }
+      }
+      if (hasGap) patches.push(reversed(hole), ...realHoles);
+    }
+  }
+  return patches.length === 0
     ? layers
-    : [{ ...back, d: filledBack }, ...front];
+    : [{ ...back, d: [back.d, ...patches].join(' ') }, ...front];
 }
 
+// Resolves icons without knockouts.
 function resolveStacked(
   PathKit: PathKitModule,
-  layers: SymbolLayerInput[]
+  layers: SymbolLayerInput[],
+  touchTolerance: number | undefined
 ): ResolvedSymbolLayers {
   const emitted: SymbolLayer[] = [];
   for (const { d, fill } of layers) {
-    const oriented = canonicalWinding(PathKit, d);
+    const oriented = canonicalWinding(PathKit, d, touchTolerance);
     if (oriented.trim() !== '') emitted.push({ d: oriented, fill });
   }
-  const closed = backLayerFillingGaps(PathKit, emitted);
+  const closed = backLayerFillingGaps(PathKit, emitted, touchTolerance);
   return {
     layers: closed,
     monochrome: closed.map((layer) => layer.d).join(' '),
@@ -233,7 +254,10 @@ function resolveStacked(
 export function resolveSymbolLayers(
   PathKit: PathKitModule,
   layers: SymbolLayerInput[],
-  options?: { onKnockoutLayer?: (index: number) => void }
+  options?: {
+    onKnockoutLayer?: (index: number) => void;
+    touchTolerance?: number;
+  }
 ): ResolvedSymbolLayers {
   const flags = knockoutFlags(layers);
   if (flags.some(Boolean)) {
@@ -241,6 +265,7 @@ export function resolveSymbolLayers(
       PathKit,
       layers,
       flags,
+      options?.touchTolerance,
       options?.onKnockoutLayer
     );
   }
@@ -250,7 +275,7 @@ export function resolveSymbolLayers(
       monochrome: layers[0]?.d ?? '',
     };
   }
-  return resolveStacked(PathKit, layers);
+  return resolveStacked(PathKit, layers, options?.touchTolerance);
 }
 
 /**

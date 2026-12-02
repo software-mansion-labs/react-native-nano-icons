@@ -83,7 +83,7 @@ exports[`forged symbol snapshots annotatedKnockout: template and both drawables 
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M60 100 L0 100 L0 0 L60 0 L60 100 Z M40 70 C40 64.477 35.523 60 30 60 C24.477 60 20 64.477 20 70 C20 75.523 24.477 80 30 80 C35.523 80 40 75.523 40 70 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z M10 10 L30 10 L30 30 L10 30 L10 10 Z M30 80 C35.523 80 40 75.523 40 70 C40 64.477 35.523 60 30 60 C24.477 60 20 64.477 20 70 C20 75.523 24.477 80 30 80 Z"/>
   </group>
 </vector>
 ",
@@ -93,7 +93,7 @@ exports[`forged symbol snapshots annotatedKnockout: template and both drawables 
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#001a72" android:pathData="M60 0 L60 100 L0 100 L0 0 L60 0 Z M10 30 L30 30 L30 10 L10 10 L10 30 Z"/>
+    <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z"/>
     <path android:fillColor="#ffffff" android:pathData="M10 10 L30 10 L30 30 L10 30 L10 10 Z"/>
     <path android:fillColor="#ff0000" android:pathData="M30 80 C35.523 80 40 75.523 40 70 C40 64.477 35.523 60 30 60 C24.477 60 20 64.477 20 70 C20 75.523 24.477 80 30 80 Z"/>
   </group>
@@ -142,17 +142,17 @@ exports[`forged symbol snapshots annotatedKnockout: template and both drawables 
   </g>
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,244,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M10 30 L30 30 L30 10 L10 10 L10 30 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M10 10 L30 10 L30 30 L10 30 L10 10 Z"/>
       <path class="monochrome-2 multicolor-2:custom" d="M30 80 C35.523 80 40 75.523 40 70 C40 64.477 35.523 60 30 60 C24.477 60 20 64.477 20 70 C20 75.523 24.477 80 30 80 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,444,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M10 30 L30 30 L30 10 L10 10 L10 30 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M10 10 L30 10 L30 30 L10 30 L10 10 Z"/>
       <path class="monochrome-2 multicolor-2:custom" d="M30 80 C35.523 80 40 75.523 40 70 C40 64.477 35.523 60 30 60 C24.477 60 20 64.477 20 70 C20 75.523 24.477 80 30 80 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,644,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M10 30 L30 30 L30 10 L10 10 L10 30 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M10 10 L30 10 L30 30 L10 30 L10 10 Z"/>
       <path class="monochrome-2 multicolor-2:custom" d="M30 80 C35.523 80 40 75.523 40 70 C40 64.477 35.523 60 30 60 C24.477 60 20 64.477 20 70 C20 75.523 24.477 80 30 80 Z"/>
     </g>
@@ -170,7 +170,7 @@ exports[`forged symbol snapshots annotatedStroke: template and both drawables 1`
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M60 0 L60 100 L0 100 L0 0 L60 0 Z M10 52 L50 52 L50 48 L10 48 L10 52 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 52 L50 52 L50 48 L10 48 Z"/>
   </group>
 </vector>
 ",
@@ -181,7 +181,7 @@ exports[`forged symbol snapshots annotatedStroke: template and both drawables 1`
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
     <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-    <path android:fillColor="#ffd700" android:pathData="M10 48 L10 52 L50 52 L50 48 Z"/>
+    <path android:fillColor="#ffd700" android:pathData="M10 52 L50 52 L50 48 L10 48 Z"/>
   </group>
 </vector>
 ",
@@ -227,15 +227,15 @@ exports[`forged symbol snapshots annotatedStroke: template and both drawables 1`
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,244,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M10 48 L10 52 L50 52 L50 48 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 52 L50 52 L50 48 L10 48 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,444,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M10 48 L10 52 L50 52 L50 48 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 52 L50 52 L50 48 L10 48 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,644,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M10 48 L10 52 L50 52 L50 48 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 52 L50 52 L50 48 L10 48 Z"/>
     </g>
   </g>
 </svg>
@@ -251,7 +251,7 @@ exports[`forged symbol snapshots floatingKnockout: template and both drawables 1
     android:viewportWidth="90"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M60 0 L60 40 L90 40 L90 60 L60 60 L60 100 L0 100 L0 0 L60 0 Z M60 40 L40 40 L40 60 L60 60 L60 40 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M40 60 L60 60 L60 40 L40 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
   </group>
 </vector>
 ",
@@ -262,7 +262,7 @@ exports[`forged symbol snapshots floatingKnockout: template and both drawables 1
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
     <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-    <path android:fillColor="#ffffff" android:pathData="M40 40 L40 60 L60 60 L60 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
+    <path android:fillColor="#ffffff" android:pathData="M40 60 L60 60 L60 40 L40 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
   </group>
 </vector>
 ",
@@ -308,15 +308,15 @@ exports[`forged symbol snapshots floatingKnockout: template and both drawables 1
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,233.5,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M40 40 L40 60 L60 60 L60 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M40 60 L60 60 L60 40 L40 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,433.5,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M40 40 L40 60 L60 60 L60 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M40 60 L60 60 L60 40 L40 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,633.5,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M40 40 L40 60 L60 60 L60 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M40 60 L60 60 L60 40 L40 40 Z M60 60 L60 40 L90 40 L90 60 L60 60 Z"/>
     </g>
   </g>
 </svg>
@@ -332,7 +332,7 @@ exports[`forged symbol snapshots ringOverInk: template and both drawables 1`] = 
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M55 5 L55 55 L5 55 L5 5 L55 5 Z M15 45 L45 45 L45 15 L15 15 L15 45 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M5 5 L55 5 L55 55 L5 55 Z M15 15 L15 45 L45 45 L45 15 Z"/>
   </group>
 </vector>
 ",
@@ -343,7 +343,7 @@ exports[`forged symbol snapshots ringOverInk: template and both drawables 1`] = 
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
     <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-    <path android:fillColor="#d3cdc0" android:pathData="M55 5 L55 55 L5 55 L5 5 L55 5 Z M15 45 L45 45 L45 15 L15 15 L15 45 Z"/>
+    <path android:fillColor="#d3cdc0" android:pathData="M5 5 L55 5 L55 55 L5 55 Z M15 15 L15 45 L45 45 L45 15 Z"/>
   </group>
 </vector>
 ",
@@ -389,15 +389,15 @@ exports[`forged symbol snapshots ringOverInk: template and both drawables 1`] = 
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,244,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M55 5 L55 55 L5 55 L5 5 L55 5 Z M15 45 L45 45 L45 15 L15 15 L15 45 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M5 5 L55 5 L55 55 L5 55 Z M15 15 L15 45 L45 45 L45 15 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,444,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M55 5 L55 55 L5 55 L5 5 L55 5 Z M15 45 L45 45 L45 15 L15 15 L15 45 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M5 5 L55 5 L55 55 L5 55 Z M15 15 L15 45 L45 45 L45 15 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,644,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M55 5 L55 55 L5 55 L5 5 L55 5 Z M15 45 L45 45 L45 15 L15 15 L15 45 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M5 5 L55 5 L55 55 L5 55 Z M15 15 L15 45 L45 45 L45 15 Z"/>
     </g>
   </g>
 </svg>
@@ -413,7 +413,7 @@ exports[`forged symbol snapshots translucentOverInk: template and both drawables
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 10 L50 10 L50 50 L10 50 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M50 10 L50 50 L10 50 L10 10 Z"/>
   </group>
 </vector>
 ",
@@ -424,7 +424,7 @@ exports[`forged symbol snapshots translucentOverInk: template and both drawables
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
     <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-    <path android:fillColor="#140f18" android:fillAlpha="0.45" android:pathData="M10 10 L50 10 L50 50 L10 50 Z"/>
+    <path android:fillColor="#140f18" android:fillAlpha="0.45" android:pathData="M50 10 L50 50 L10 50 L10 10 Z"/>
   </group>
 </vector>
 ",
@@ -470,15 +470,15 @@ exports[`forged symbol snapshots translucentOverInk: template and both drawables
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,244,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M10 10 L50 10 L50 50 L10 50 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M50 10 L50 50 L10 50 L10 10 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,444,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M10 10 L50 10 L50 50 L10 50 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M50 10 L50 50 L10 50 L10 10 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,644,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M10 10 L50 10 L50 50 L10 50 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M50 10 L50 50 L10 50 L10 10 Z"/>
     </g>
   </g>
 </svg>
@@ -494,7 +494,7 @@ exports[`forged symbol snapshots translucentOverKnockout: template and both draw
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M0 100 L0 0 L60 0 L60 100 L0 100 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z M40 20 L40 40 L20 40 L20 20 L40 20 Z M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
   </group>
 </vector>
 ",
@@ -504,7 +504,7 @@ exports[`forged symbol snapshots translucentOverKnockout: template and both draw
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#001a72" android:pathData="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+    <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
     <path android:fillColor="#ffffff" android:pathData="M40 20 L40 40 L20 40 L20 20 L40 20 Z"/>
     <path android:fillColor="#140f18" android:fillAlpha="0.45" android:pathData="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
   </group>
@@ -553,17 +553,17 @@ exports[`forged symbol snapshots translucentOverKnockout: template and both draw
   </g>
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,244,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M40 20 L40 40 L20 40 L20 20 L40 20 Z"/>
       <path class="monochrome-2 multicolor-2:custom" d="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,444,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M40 20 L40 40 L20 40 L20 20 L40 20 Z"/>
       <path class="monochrome-2 multicolor-2:custom" d="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,644,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M40 20 L40 40 L20 40 L20 20 L40 20 Z"/>
       <path class="monochrome-2 multicolor-2:custom" d="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
     </g>
@@ -581,7 +581,7 @@ exports[`forged symbol snapshots translucentUnderKnockout: template and both dra
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M60 100 L0 100 L0 0 L60 0 L60 100 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z M10 10 L50 10 L50 50 L10 50 L10 10 Z M40 20 L20 20 L20 40 L40 40 L40 20 Z"/>
   </group>
 </vector>
 ",
@@ -591,9 +591,9 @@ exports[`forged symbol snapshots translucentUnderKnockout: template and both dra
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#001a72" android:pathData="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+    <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
     <path android:fillColor="#140f18" android:fillAlpha="0.45" android:pathData="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
-    <path android:fillColor="#ffffff" android:pathData="M20 20 L20 40 L40 40 L40 20 Z"/>
+    <path android:fillColor="#ffffff" android:pathData="M40 20 L20 20 L20 40 L40 40 L40 20 Z"/>
   </group>
 </vector>
 ",
@@ -640,19 +640,19 @@ exports[`forged symbol snapshots translucentUnderKnockout: template and both dra
   </g>
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,244,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
-      <path class="monochrome-2 multicolor-2:custom" d="M20 20 L20 40 L40 40 L40 20 Z"/>
+      <path class="monochrome-2 multicolor-2:custom" d="M40 20 L20 20 L20 40 L40 40 L40 20 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,444,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
-      <path class="monochrome-2 multicolor-2:custom" d="M20 20 L20 40 L40 40 L40 20 Z"/>
+      <path class="monochrome-2 multicolor-2:custom" d="M40 20 L20 20 L20 40 L40 40 L40 20 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,644,76)">
-      <path class="monochrome-0 multicolor-0:custom" d="M60 0 L60 100 L0 100 L0 0 L60 0 Z M20 40 L40 40 L40 20 L20 20 L20 40 Z"/>
+      <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z M20 20 L20 40 L40 40 L40 20 L20 20 Z"/>
       <path class="monochrome-1 multicolor-1:custom" d="M10 10 L50 10 L50 50 L10 50 L10 10 Z"/>
-      <path class="monochrome-2 multicolor-2:custom" d="M20 20 L20 40 L40 40 L40 20 Z"/>
+      <path class="monochrome-2 multicolor-2:custom" d="M40 20 L20 20 L20 40 L40 40 L40 20 Z"/>
     </g>
   </g>
 </svg>
@@ -668,7 +668,7 @@ exports[`forged symbol snapshots twotone: template and both drawables 1`] = `
     android:viewportWidth="80"
     android:viewportHeight="80">
   <group android:translateX="-10" android:translateY="-10">
-    <path android:fillColor="#000000" android:pathData="M20 20 L80 20 L80 80 L20 80 Z M90 10 L90 90 L10 90 L10 10 L90 10 Z M20 80 L80 80 L80 20 L20 20 L20 80 Z"/>
+    <path android:fillColor="#000000" android:pathData="M20 20 L80 20 L80 80 L20 80 Z M10 10 L90 10 L90 90 L10 90 Z M20 20 L20 80 L80 80 L80 20 Z"/>
   </group>
 </vector>
 ",
@@ -679,7 +679,7 @@ exports[`forged symbol snapshots twotone: template and both drawables 1`] = `
     android:viewportHeight="80">
   <group android:translateX="-10" android:translateY="-10">
     <path android:fillColor="#000000" android:fillAlpha="0.3" android:pathData="M20 20 L80 20 L80 80 L20 80 Z"/>
-    <path android:fillColor="#000000" android:pathData="M90 10 L90 90 L10 90 L10 10 L90 10 Z M20 80 L80 80 L80 20 L20 20 L20 80 Z"/>
+    <path android:fillColor="#000000" android:pathData="M10 10 L90 10 L90 90 L10 90 Z M20 20 L20 80 L80 80 L80 20 Z"/>
   </group>
 </vector>
 ",
@@ -725,15 +725,15 @@ exports[`forged symbol snapshots twotone: template and both drawables 1`] = `
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.875,0,0,0.875,221.25,67.25)">
       <path class="monochrome-0 multicolor-0:custom" d="M20 20 L80 20 L80 80 L20 80 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M90 10 L90 90 L10 90 L10 10 L90 10 Z M20 80 L80 80 L80 20 L20 20 L20 80 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 10 L90 10 L90 90 L10 90 Z M20 20 L20 80 L80 80 L80 20 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.875,0,0,0.875,421.25,67.25)">
       <path class="monochrome-0 multicolor-0:custom" d="M20 20 L80 20 L80 80 L20 80 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M90 10 L90 90 L10 90 L10 10 L90 10 Z M20 80 L80 80 L80 20 L20 20 L20 80 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 10 L90 10 L90 90 L10 90 Z M20 20 L20 80 L80 80 L80 20 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.875,0,0,0.875,621.25,67.25)">
       <path class="monochrome-0 multicolor-0:custom" d="M20 20 L80 20 L80 80 L20 80 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M90 10 L90 90 L10 90 L10 10 L90 10 Z M20 80 L80 80 L80 20 L20 20 L20 80 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 10 L90 10 L90 90 L10 90 Z M20 20 L20 80 L80 80 L80 20 Z"/>
     </g>
   </g>
 </svg>
@@ -749,7 +749,7 @@ exports[`forged symbol snapshots whiteKnockout: template and both drawables 1`] 
     android:viewportWidth="60"
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
-    <path android:fillColor="#000000" android:pathData="M60 0 L60 100 L0 100 L0 0 L60 0 Z M10 90 L50 90 L50 50 L10 50 L10 90 Z M10 30 L30 30 L30 10 L10 10 L10 30 Z M40 80 L20 80 L20 60 L40 60 L40 80 Z"/>
+    <path android:fillColor="#000000" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z M10 50 L10 90 L50 90 L50 50 L10 50 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z M20 60 L40 60 L40 80 L20 80 L20 60 Z"/>
   </group>
 </vector>
 ",
@@ -760,7 +760,7 @@ exports[`forged symbol snapshots whiteKnockout: template and both drawables 1`] 
     android:viewportHeight="100">
   <group android:translateX="0" android:translateY="0">
     <path android:fillColor="#001a72" android:pathData="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-    <path android:fillColor="#ffffff" android:pathData="M50 90 L50 50 L10 50 L10 90 L50 90 Z M30 10 L10 10 L10 30 L30 30 L30 10 Z M20 80 L20 60 L40 60 L40 80 L20 80 Z"/>
+    <path android:fillColor="#ffffff" android:pathData="M10 50 L10 90 L50 90 L50 50 L10 50 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z M20 60 L40 60 L40 80 L20 80 L20 60 Z"/>
   </group>
 </vector>
 ",
@@ -806,15 +806,15 @@ exports[`forged symbol snapshots whiteKnockout: template and both drawables 1`] 
   <g id="Symbols">
     <g id="Ultralight-S" transform="matrix(0.7,0,0,0.7,244,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M50 90 L50 50 L10 50 L10 90 L50 90 Z M30 10 L10 10 L10 30 L30 30 L30 10 Z M20 80 L20 60 L40 60 L40 80 L20 80 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 50 L10 90 L50 90 L50 50 L10 50 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z M20 60 L40 60 L40 80 L20 80 L20 60 Z"/>
     </g>
     <g id="Regular-S" transform="matrix(0.7,0,0,0.7,444,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M50 90 L50 50 L10 50 L10 90 L50 90 Z M30 10 L10 10 L10 30 L30 30 L30 10 Z M20 80 L20 60 L40 60 L40 80 L20 80 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 50 L10 90 L50 90 L50 50 L10 50 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z M20 60 L40 60 L40 80 L20 80 L20 60 Z"/>
     </g>
     <g id="Black-S" transform="matrix(0.7,0,0,0.7,644,76)">
       <path class="monochrome-0 multicolor-0:custom" d="M0 0 L60 0 L60 100 L0 100 L0 0 Z"/>
-      <path class="monochrome-1 multicolor-1:custom" d="M50 90 L50 50 L10 50 L10 90 L50 90 Z M30 10 L10 10 L10 30 L30 30 L30 10 Z M20 80 L20 60 L40 60 L40 80 L20 80 Z"/>
+      <path class="monochrome-1 multicolor-1:custom" d="M10 50 L10 90 L50 90 L50 50 L10 50 Z M10 10 L10 30 L30 30 L30 10 L10 10 Z M20 60 L40 60 L40 80 L20 80 L20 60 Z"/>
     </g>
   </g>
 </svg>
