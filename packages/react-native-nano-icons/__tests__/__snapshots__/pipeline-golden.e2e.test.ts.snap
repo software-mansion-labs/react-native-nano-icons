@@ -131,7 +131,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 3,
     "shape": {
-      "area": 447978,
+      "area": 415053,
       "bbox": [
         208,
         182.56,
@@ -325,16 +325,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57367,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 1137,
+      "area": 1019,
       "bbox": [
         420,
         788,
-        460.5,
-        833.5,
+        460.4,
+        833.38,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57368,
   },
@@ -353,16 +353,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57369,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 15476,
+      "area": 15046,
       "bbox": [
         362.83,
         634.69,
         535,
         810,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57370,
   },
@@ -409,16 +409,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57373,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 5452,
+      "area": 2726,
       "bbox": [
         448.84,
         794.84,
         500.33,
         857.33,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57374,
   },
@@ -451,16 +451,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57376,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 1534,
+      "area": 1518,
       "bbox": [
         466,
         654,
         485,
         778,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57377,
   },
@@ -521,16 +521,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57381,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 1452,
+      "area": 1304,
       "bbox": [
         482.25,
         582.25,
         526,
         634,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57382,
   },
@@ -661,16 +661,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57391,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 543,
+      "area": 488,
       "bbox": [
         444,
         828,
         472.13,
         859.27,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57392,
   },
@@ -689,16 +689,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57393,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 7509,
+      "area": 7391,
       "bbox": [
         403.6,
         720.88,
         525,
         843,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57394,
   },
@@ -745,16 +745,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57397,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 2711,
+      "area": 1356,
       "bbox": [
         463.8,
         832.8,
         500.22,
         877.05,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57398,
   },
@@ -787,16 +787,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57400,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 782,
+      "area": 776,
       "bbox": [
         476,
         733,
         490,
         821,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57401,
   },
@@ -857,16 +857,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57405,
   },
   {
-    "contourCount": 2,
+    "contourCount": 1,
     "shape": {
-      "area": 699,
+      "area": 642,
       "bbox": [
-        487.49,
+        487.63,
         683.24,
         518,
         720,
       ],
-      "contours": 2,
+      "contours": 1,
     },
     "unicode": 57406,
   },
@@ -943,7 +943,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 4,
     "shape": {
-      "area": 218198,
+      "area": 260898,
       "bbox": [
         267,
         267,
@@ -969,16 +969,16 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
     "unicode": 57413,
   },
   {
-    "contourCount": 4,
+    "contourCount": 3,
     "shape": {
-      "area": 610772,
+      "area": 607305,
       "bbox": [
         175,
         175,
         825,
         825,
       ],
-      "contours": 4,
+      "contours": 3,
     },
     "unicode": 57416,
   },

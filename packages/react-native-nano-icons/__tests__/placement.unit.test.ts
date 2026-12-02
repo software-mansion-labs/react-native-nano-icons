@@ -5,6 +5,7 @@ import {
   transformPathForFont,
 } from '../src/core/glyph/placement';
 import type { PathKitModule } from '../src/core/pathkit/types';
+import { touchTolerance } from '../src/core/pathkit/winding';
 import { loadPathKit, flattenContours, signedArea } from './helpers/geometry';
 
 const UPM = 1000;
@@ -72,6 +73,7 @@ describe('transformPathForFont()', () => {
       xOff,
       yOff,
       upm: UPM,
+      touchTolerance: touchTolerance(viewBox),
     });
   }
 
@@ -111,6 +113,7 @@ describe('transformPathForFont()', () => {
         xOff: 0,
         yOff: 0,
         upm: UPM,
+        touchTolerance: 0,
       })
     ).toBe('');
   });
