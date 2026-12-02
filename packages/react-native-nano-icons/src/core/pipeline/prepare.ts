@@ -5,6 +5,7 @@ import { mergeSameColorPaths } from '../glyph/merge';
 import { parseFlattenedSvg, type ParsedPath } from '../glyph/parse';
 import { preprocessSvg, validateSvg } from '../glyph/validate';
 import type { PathKitModule } from '../pathkit/types';
+import { touchTolerance } from '../pathkit/winding';
 import { KNOCKOUT_ATTRIBUTE, markKnockoutFills } from '../symbols/knockout';
 import type { NanoLogger } from '../types';
 
@@ -91,7 +92,12 @@ export async function prepareSvgLayers(opts: {
     tagKnockoutPaths(parsed.paths, preprocessed, pathkit, fileLabel, logger);
   }
 
-  const mergedPaths = mergeSameColorPaths(parsed.paths, pathkit, logger);
+  const mergedPaths = mergeSameColorPaths(
+    parsed.paths,
+    pathkit,
+    logger,
+    touchTolerance(parsed.viewBox)
+  );
 
   return { viewBox: parsed.viewBox, paths: mergedPaths };
 }
