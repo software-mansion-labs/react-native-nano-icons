@@ -69,7 +69,10 @@ Loads **PathKit** (Skia's path geometry library, compiled to WASM) once and cach
   helpers: contour splitting, signed area, curve sampling, ray-cast containment,
   orientation fixing, deterministic start-point rotation
 - `winding.ts` — `analyzeWinding` / `pathDataWithWinding` (winding alignment for the
-  merge, see 2e below), canonical / reversed winding for symbols
+  merge, see 2e below), `rasterSafePathData` (glyph outline repair, see
+  [Glyph Outline Repair](#glyph-outline-repair)), canonical / reversed winding for
+  symbols, and `pathOpData` (checked boolean ops, see
+  [Checked Path Ops](#checked-path-ops))
 
 ### `src/core/flatten/` — the SVG flattener
 
@@ -170,7 +173,7 @@ The flattener:
 
 #### 2e. Merge same-color paths
 
-**`mergeSameColorPaths(parsed.paths, PathKit, logger)`**
+**`mergeSameColorPaths(parsed.paths, PathKit, logger, touchTolerance(viewBox))`**
 
 Groups **consecutive** paths with identical `fill` and concatenates their `d` strings into a single compound path. This reduces glyph count. Under nonzero winding, paths wound opposite ways cancel where they overlap, so the winding of each path is aligned first (see [Same-Color Path Merging](#same-color-path-merging)).
 
@@ -200,6 +203,7 @@ For each (merged) path that passes `shouldSkipPath()` (non-empty, non-transparen
 
 1. Assign codepoint: `currentUnicode++`
 2. **Transform to font coordinates** via `transformPathForFont(PathKit, d, opts)`:
+   - The outline is repaired first, in SVG units (see [Glyph Outline Repair](#glyph-outline-repair))
    - Combined affine: placement scaling + centering + **Y-axis flip** (SVG Y-down → font Y-up)
    - `x' = scale * (x - vx) + xOff`
    - `y' = upm - (scale * (y - vy) + yOff)`
@@ -299,10 +303,31 @@ Consecutive paths with identical fill color are concatenated into a single compo
 
 So the winding of each path is aligned before joining (`src/core/pathkit/winding.ts`):
 1. Approximate each contour as a polyline (sample curves at 8 points)
-2. If two contours touch or cross, or a contour crosses itself, the path keeps its own layer. The segments are sorted by x, so only segments whose x ranges overlap are compared
+2. If two contours touch or cross, or a contour crosses itself, the path keeps its own layer. Contours closer than the touch tolerance count as touching; the tolerance is the viewBox size divided by 12000 (0.002 units on a 24-unit viewBox), so it means the same for every icon size. The segments are sorted by x, so only segments whose x ranges overlap are compared
 3. Otherwise test one point of each contour against the other contours via **ray-casting**; nesting depth = count of containing contours
 4. Outline sign = contour direction, flipped at odd depth. A hole that winds like its outline keeps the path in its own layer
 5. Contours whose sign differs from the run's sign are reversed. The path's own fill does not change
+
+### Glyph Outline Repair
+
+Glyph rasterizers do not treat a glyph as a plain nonzero fill:
+- macOS font smoothing pushes each contour outward along its drawing direction. A contour drawn against the rest of its glyph is pushed inward and renders thinner.
+- CoreText and FreeType add up the edge coverage of every contour. Where contours overlap or repeat, the edges are counted twice and the glyph renders bolder.
+
+So every glyph layer is repaired before placement (`rasterSafePathData` in `src/core/pathkit/winding.ts`):
+1. The contours are analysed as for the merge above.
+2. Contours that do not touch: the ones drawn against the first contour are reversed. Geometry is not changed, and a path that is already consistent is left as it is.
+3. Contours that touch or cross: the path is merged into non-overlapping contours with PathKit's `simplify`. The result is accepted only if it passes the fill check below.
+4. If `simplify` fails the check, the contours are unioned one at a time and checked again. If that fails too, the path is kept as drawn.
+
+**Fill check.** PathKit's `simplify` and boolean ops sometimes return a wrong shape. Every result is therefore compared with its input: horizontal rows are swept across both shapes, the winding number of each is tracked along every row, and the result is rejected when the fills differ over more than 0.5% of the input's fill.
+
+### Checked Path Ops
+
+`pathOpData(PathKit, a, b, kind)` wraps PathKit's union, intersection and difference:
+- PathKit loses precision on small coordinates, so both operands are scaled to about 1024 units before the op and the result is scaled back.
+- The result is compared with the expected fill (`a or b`, `a and b`, `a and not b`) using the fill check.
+- A wrong result is retried at two other sizes. If no attempt passes, `null` is returned and the caller falls back.
 
 ## Font Metrics & Inline Text Alignment
 
