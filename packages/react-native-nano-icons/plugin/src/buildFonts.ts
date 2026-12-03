@@ -24,7 +24,8 @@ export async function buildAllFonts(
     failFrozenPrebuild(
       await checkAllFonts(iconSets, projectRoot, {
         existingOnly: scope === 'existing',
-      })
+      }),
+      scope
     );
   }
   return coreBuildAllFonts(iconSets, projectRoot, { logger });

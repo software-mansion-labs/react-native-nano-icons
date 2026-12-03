@@ -8,14 +8,18 @@ export function frozenScope(
   return ci && ci !== 'false' && ci !== '0' ? 'existing' : 'none';
 }
 
-export function failFrozenPrebuild(stale: StaleSet[]): void {
+export function failFrozenPrebuild(
+  stale: StaleSet[],
+  scope: 'all' | 'existing'
+): void {
   if (!stale.length) return;
   const sets = stale
     .map(({ name, reason }) => `${name} (${reason})`)
     .join(', ');
+  const count = stale.length === 1 ? '1 set is' : `${stale.length} sets are`;
   throw new Error(
-    `[react-native-nano-icons] frozen is on, but ${
-      stale.length === 1 ? '1 set is' : `${stale.length} sets are`
-    } out of date: ${sets}. Rebuild them without frozen, e.g. with a local prebuild, and commit the generated files.`
+    scope === 'existing'
+      ? `[react-native-nano-icons] frozen is on because the CI environment variable is set, and ${count} out of date: ${sets}. Run "npx expo prebuild" locally and commit the generated files, or set frozen: false in the plugin options.`
+      : `[react-native-nano-icons] frozen is on, but ${count} out of date: ${sets}. Rebuild them without frozen, e.g. with a local prebuild, and commit the generated files.`
   );
 }
