@@ -95,7 +95,7 @@ describe('frozen prebuild', () => {
       ]);
 
       await expect(buildAllFonts(ICON_SETS, '/app')).rejects.toThrow(
-        'frozen is on, but 1 set is out of date: Icons (its linking changed to "dynamic")'
+        '[react-native-nano-icons] frozen is on because the CI environment variable is set, and 1 set is out of date: Icons (its linking changed to "dynamic"). Run "npx expo prebuild" locally and commit the generated files, or set frozen: false in the plugin options.'
       );
       await buildAllSymbols(SYMBOL_SETS, '/app');
 

@@ -19,7 +19,8 @@ export async function buildAllSymbols(
     failFrozenPrebuild(
       await checkAllSymbols(symbolSets, projectRoot, {
         existingOnly: scope === 'existing',
-      })
+      }),
+      scope
     );
   }
   return coreBuildAllSymbols(symbolSets, projectRoot, { logger });
