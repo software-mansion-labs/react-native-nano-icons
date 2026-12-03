@@ -59,6 +59,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
 
 @implementation NanoIconView {
   CTFontRef _font;   // borrowed from the shared resolver cache — do NOT CFRelease
+  CTFontRef _outlineFont;
   NSString *_fontFamily;
   CGFloat _fontSize;
   std::vector<CGGlyph> _glyphs;
@@ -225,7 +226,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
 // Render multi-color icons by drawing each color layer glyph at the same
 // position. Layers stack via painter's order to compose the final icon.
 - (void)_drawIconInContext:(CGContextRef)context bounds:(CGRect)bounds {
-  if (!_font || _glyphs.empty()) return;
+  if (!_font || !_outlineFont || _glyphs.empty()) return;
   if (!_metricsValid) [self _updateMetrics];
 
   CGContextSaveGState(context);
@@ -242,9 +243,10 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
   }
   CGContextScaleCTM(context, _fitScale, _fitScale);
   CGContextTranslateCTM(context, _baselinePosition.x, _baselinePosition.y);
+  CGContextScaleCTM(context, CTFontGetSize(_font), CTFontGetSize(_font));
 
   for (size_t i = 0; i < _glyphs.size(); i++) {
-    CGPathRef outline = _glyphs[i] ? NanoIconOutlineForGlyph(_font, _glyphs[i]) : NULL;
+    CGPathRef outline = _glyphs[i] ? NanoIconOutlineForGlyph(_outlineFont, _glyphs[i]) : NULL;
     if (!outline) continue;
     CGColorRef color = [self _colorForLayer:i];
     if (!color) {
@@ -307,6 +309,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
     _fontFamily = [NSString stringWithUTF8String:newViewProps.fontFamily.c_str()];
     _fontSize = newViewProps.size;
     _font = NanoIconResolveFont(_fontFamily, _fontSize);
+    _outlineFont = NanoIconResolveFont(_fontFamily, 1);
     _metricsValid = NO;
     fontChanged = YES;
     needsRedraw = YES;
@@ -391,6 +394,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
 - (void)_resolveFontIfMissing {
   if (_font || _fontFamily.length == 0) return;
   _font = NanoIconResolveFont(_fontFamily, _fontSize);
+  _outlineFont = NanoIconResolveFont(_fontFamily, 1);
   if (!_font) return;
   const auto &viewProps = static_cast<const NanoIconProps &>(*_props);
   [self _mapGlyphs:viewProps.codepoints];
