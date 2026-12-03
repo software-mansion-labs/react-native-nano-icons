@@ -211,19 +211,19 @@ Monochrome rendering (what tab bars use) joins every layer into **one path** and
 1. **Which layers are knockouts.**
    - Annotated: any element with `data-nano-knockout` (it needs a value, e.g. `="true"`, to be valid XML) in the input SVG. On a group it applies to everything inside. When an icon has any annotation, only annotated layers are knockouts.
    - Automatic, when nothing is annotated: near-white layers (`r,g,b ≥ 240`, `α ≥ 0.9`) in an icon that also has non-white ink. An all-white icon has no knockouts.
-2. **Occlusion.** Each layer is reduced to its visible region (path minus the union of layers above it). Ink layers are cut only by ink above them, never by a knockout, so ink stays whole under every knockout and no two ink layers overlap.
+2. **Occlusion.** Each layer is reduced to its visible region. Opaque ink cuts the ink beneath it. Translucent ink (`α < 1`) cuts nothing, so the colors under it stay and blend as in the SVG. Inside the footprint of any knockout only the topmost ink is kept, so the winding under every knockout is exactly one. Knockouts are cut by opaque ink and knockouts above them, never by translucent ink. Ink is never cut by a knockout.
 3. **Reversed winding.** A knockout's visible region is split against the monochrome silhouette beneath it:
    - The part over ink is emitted with **reversed winding**. In the monochrome join the ink beneath winds +1 there and the knockout −1, so the sum is 0: a hole. Multicolor paints the same part on top in the knockout's fill.
    - The part over nothing keeps normal winding and is drawn in both modes.
 
    Both parts go into one layer path, so multicolor shows no seam between them.
-4. **Canonical winding.** Every layer of an icon with knockouts is re-oriented by contour containment (outer contours one direction, holes the other). PathKit's boolean ops return even-odd paths with arbitrary contour directions, and an SVG path string cannot carry the fill rule, so without this step a ring can turn into a filled shape under nonzero. Conic segments (from arcs) are converted to cubics first.
+4. **Canonical winding.** Every layer is re-oriented by contour containment (outer contours one direction, holes the other). PathKit's boolean ops return even-odd paths with arbitrary contour directions, and an SVG path string cannot carry the fill rule, so without this step a ring can turn into a filled shape under nonzero. Conic segments (from arcs) are converted to cubics first.
 
 The resolver also returns the monochrome silhouette as one path. It feeds the Android monochrome drawable and the join check in the tests.
 
 *Example:* the SWM logo (navy plate + white frame + white lettering). The plate stays whole and the frame and lettering become knockout layers. Tinted, it is an engraved silhouette with see-through text. In color, the text is white on navy on any background.
 
-Icons without knockouts keep the plain occlusion path, so their output is unchanged.
+Icons without knockouts are not occluded. Each layer is re-oriented to canonical winding and painted back to front. Overlaps add up in the monochrome join, translucent layers blend over the layers beneath them, and adjacent colors leave no anti-aliasing seam. The Android monochrome drawable is the same layers joined into one nonzero path, so it matches the iOS monochrome symbol exactly. Icons with knockouts and only opaque ink resolve exactly as before translucency handling was added.
 
 **Annotation transport.** `data-*` attributes do not survive flattening. When an input contains `data-nano-knockout`, prep flattens a second copy in which the annotated elements' explicit fills and strokes are replaced by a marker color (`#fe01fe`), and tags every parsed path whose fill differs between the two flattens. If the two flattens disagree on the shape count (e.g. an annotated element whose paint is inherited as `none`), the annotations are ignored with a warning. Tagged paths are never merged with untagged paths of the same color.
 
@@ -239,7 +239,7 @@ Monochrome rendering joins every layer into one nonzero-filled path in one color
 
 What survives:
 
-1. **Geometry** — the visible layers after occlusion. Identical in both modes.
+1. **Geometry** — the resolved layers (see [Layer resolution](#layer-resolution-knockouts--occlusion)). Identical in both modes.
 2. **Knockouts** — holes in monochrome (the bar shows through), painted in their own fill in original.
 3. **Fills** — each remaining layer's color, declared for the `multicolor` mode. Fill opacity is kept: on iOS as an `opacity` property in the layer's multicolor rule (e.g. `.multicolor-0:custom {fill:#000000;opacity:0.3}`), on Android as `fillAlpha`.
 

@@ -11,7 +11,11 @@ import {
   verbMap,
 } from '../src/core/pathkit/contours';
 import type { PathKitModule } from '../src/core/pathkit/types';
-import { canonicalWinding, reversedWinding } from '../src/core/pathkit/winding';
+import {
+  canonicalWinding,
+  orientedPathData,
+  reversedWinding,
+} from '../src/core/pathkit/winding';
 import {
   prepareSymbol,
   type SymbolAsset,
@@ -20,6 +24,7 @@ import {
   KNOCKOUT_MARKER_FILL,
   markKnockoutFills,
 } from '../src/core/symbols/knockout';
+import { resolveSymbolLayers } from '../src/core/symbols/layers';
 import { loadPathKit } from './helpers/geometry';
 
 const svg = (body: string) =>
@@ -49,6 +54,18 @@ const FIXTURES = {
   allWhite:
     '<rect x="0" y="0" width="40" height="40" fill="#FFFFFF"/>' +
     '<rect x="20" y="20" width="40" height="40" fill="#FFFFFF"/>',
+  translucentOverInk:
+    PLATE + '<path fill="#140F18" fill-opacity=".45" d="M10 10V50H50V10Z"/>',
+  ringOverInk:
+    PLATE + '<path fill="#D3CDC0" d="M5 5H55V55H5ZM15 15V45H45V15Z"/>',
+  translucentUnderKnockout:
+    PLATE +
+    '<rect x="10" y="10" width="40" height="40" fill="#140F18" fill-opacity=".45"/>' +
+    '<rect x="20" y="20" width="20" height="20" fill="#FFFFFF"/>',
+  translucentOverKnockout:
+    PLATE +
+    '<rect x="20" y="20" width="20" height="20" fill="#FFFFFF"/>' +
+    '<rect x="10" y="10" width="40" height="40" fill="#140F18" fill-opacity=".45"/>',
 } as const;
 
 type FixtureName = keyof typeof FIXTURES;
@@ -74,8 +91,7 @@ function difference(a: string, b: string): string {
   const pa = PathKit.FromSVGString(a)!;
   const pb = PathKit.FromSVGString(b)!;
   const out = PathKit.MakeFromOp(pa, pb, PathKit.PathOp!.DIFFERENCE!)!;
-  out.simplify();
-  const d = out.toSVGString();
+  const d = orientedPathData(PathKit, out);
   [pa, pb, out].forEach((p) => p.delete?.());
   return d;
 }
@@ -94,7 +110,7 @@ function drawablePaths(xml: string): string[] {
 }
 
 function joinMismatch(asset: SymbolAsset): number {
-  const join = monochromeJoin(asset);
+  const join = canonicalWinding(PathKit, monochromeJoin(asset));
   const silhouette = drawablePaths(asset.vdXml)[0]!;
   return (
     area(difference(join, silhouette)) + area(difference(silhouette, join))
@@ -198,6 +214,75 @@ describe('original rendering', () => {
       expect(drawablePaths(asset.vdOriginalXml)).toEqual(templateLayers(asset));
     }
   });
+});
+
+describe('stacked layers', () => {
+  test('a translucent layer does not cut the ink beneath it', () => {
+    const [plate, overlay] = templateLayers(assets.translucentOverInk);
+    expect(area(plate!)).toBeCloseTo(6000, 0);
+    expect(area(overlay!)).toBeCloseTo(1600, 0);
+  });
+
+  test('a ring over ink keeps its hole and leaves the ink whole', () => {
+    const [plate, ring] = templateLayers(assets.ringOverInk);
+    expect(area(plate!)).toBeCloseTo(6000, 0);
+    expect(area(ring!)).toBeCloseTo(2500 - 900, 0);
+  });
+
+  test('a knockout over translucent ink is still a hole', () => {
+    const silhouette = drawablePaths(assets.translucentUnderKnockout.vdXml)[0]!;
+    expect(area(silhouette)).toBeCloseTo(6000 - 400, 0);
+  });
+
+  test('translucent ink over a knockout is drawn in monochrome', () => {
+    const silhouette = drawablePaths(assets.translucentOverKnockout.vdXml)[0]!;
+    expect(area(silhouette)).toBeCloseTo(6000, 0);
+    const layers = templateLayers(assets.translucentOverKnockout);
+    expect(area(layers[layers.length - 1]!)).toBeCloseTo(1600, 0);
+  });
+
+  test('a sub-pixel gap between layers is closed and a real hole beside it is kept', () => {
+    const back = {
+      d: 'M0 0H100V100H0ZM20 20V80.05H80V20Z',
+      fill: 'rgba(0,0,0,0.3)',
+    };
+    const solid = resolveSymbolLayers(PathKit, [
+      back,
+      { d: 'M20 20H80V80H20Z', fill: null },
+    ]);
+    const ring = resolveSymbolLayers(PathKit, [
+      back,
+      { d: 'M20 20H80V80H20ZM40 40V60H60V40Z', fill: null },
+    ]);
+    expect(area(solid.monochrome)).toBeCloseTo(10000, 0);
+    expect(area(ring.monochrome)).toBeCloseTo(10000 - 400, 0);
+  });
+});
+
+describe('stacked real icons', () => {
+  test.each(['donut_small', 'toys', 'face_2', 'watch_off'])(
+    'material twotone %s: the joined template layers fill exactly the monochrome drawable',
+    async (name) => {
+      const filePath = path.join(
+        __dirname,
+        '../test_icons/material_icons/twotone',
+        `${name}.svg`
+      );
+      const result = await prepareSymbol(
+        {
+          kind: 'symbol',
+          file: `${name}.svg`,
+          filePath,
+          setName: 'ko',
+          prefix: 'nano',
+        },
+        PathKit
+      );
+      expect(drawablePaths(result.asset!.vdXml)[0]).toBe(
+        monochromeJoin(result.asset!)
+      );
+    }
+  );
 });
 
 describe('markKnockoutFills', () => {
