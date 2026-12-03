@@ -6,8 +6,19 @@
 #import <react/renderer/components/RNNanoIconsSpec/NanoIconViewComponentDescriptor.h>
 #import <react/renderer/components/RNNanoIconsSpec/NanoIconProps.h>
 #import "NanoIconInlineBaseline.h"
+#include <unordered_map>
 
 using namespace facebook::react;
+
+static CGPathRef NanoIconOutlineForGlyph(CTFontRef font, CGGlyph glyph) {
+  static std::unordered_map<CTFontRef, std::unordered_map<CGGlyph, CGPathRef>> outlines;
+  auto &fontOutlines = outlines[font];
+  auto cached = fontOutlines.find(glyph);
+  if (cached != fontOutlines.end()) return cached->second;
+  CGPathRef outline = CTFontCreatePathForGlyph(font, glyph, NULL);
+  fontOutlines.emplace(glyph, outline);
+  return outline;
+}
 
 // Forward-declare so the layer subclass can call the drawing method.
 @interface NanoIconView ()
@@ -48,6 +59,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
 
 @implementation NanoIconView {
   CTFontRef _font;   // borrowed from the shared resolver cache — do NOT CFRelease
+  CTFontRef _outlineFont;
   NSString *_fontFamily;
   CGFloat _fontSize;
   std::vector<CGGlyph> _glyphs;
@@ -214,7 +226,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
 // Render multi-color icons by drawing each color layer glyph at the same
 // position. Layers stack via painter's order to compose the final icon.
 - (void)_drawIconInContext:(CGContextRef)context bounds:(CGRect)bounds {
-  if (!_font || _glyphs.empty()) return;
+  if (!_font || !_outlineFont || _glyphs.empty()) return;
   if (!_metricsValid) [self _updateMetrics];
 
   CGContextSaveGState(context);
@@ -230,56 +242,20 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
     CGContextScaleCTM(context, glyphScale, glyphScale);
   }
   CGContextScaleCTM(context, _fitScale, _fitScale);
+  CGContextTranslateCTM(context, _baselinePosition.x, _baselinePosition.y);
+  CGContextScaleCTM(context, CTFontGetSize(_font), CTFontGetSize(_font));
 
-  size_t i = 0;
-  while (i < _glyphs.size()) {
-    if (_glyphs[i] == 0) { i++; continue; }
-
+  for (size_t i = 0; i < _glyphs.size(); i++) {
+    CGPathRef outline = _glyphs[i] ? NanoIconOutlineForGlyph(_outlineFont, _glyphs[i]) : NULL;
+    if (!outline) continue;
     CGColorRef color = [self _colorForLayer:i];
     if (!color) {
       static CGColorRef sBlack = CGColorCreateSRGB(0, 0, 0, 1);
       color = sBlack;
     }
     CGContextSetFillColorWithColor(context, color);
-
-    // Batch consecutive same-color glyphs.
-    size_t batchStart = i;
-    size_t batchCount = 0;
-    CGPoint posBuf[16];
-    CGGlyph glyphBuf[16];
-
-    while (i < _glyphs.size()) {
-      if (_glyphs[i] == 0) { i++; continue; }
-      CGColorRef next = [self _colorForLayer:i];
-      if (i > batchStart && next != color) break;
-      if (batchCount < 16) {
-        posBuf[batchCount] = _baselinePosition;
-        glyphBuf[batchCount] = _glyphs[i];
-      }
-      batchCount++;
-      i++;
-    }
-
-    CGPoint *positions = posBuf;
-    CGGlyph *glyphs = glyphBuf;
-    if (batchCount > 16) {
-      positions = (CGPoint *)malloc(batchCount * sizeof(CGPoint));
-      glyphs = (CGGlyph *)malloc(batchCount * sizeof(CGGlyph));
-      size_t idx = 0;
-      for (size_t j = batchStart; j < i; j++) {
-        if (_glyphs[j] == 0) continue;
-        positions[idx] = _baselinePosition;
-        glyphs[idx] = _glyphs[j];
-        idx++;
-      }
-    }
-
-    CTFontDrawGlyphs(_font, glyphs, positions, batchCount, context);
-
-    if (batchCount > 16) {
-      free(positions);
-      free(glyphs);
-    }
+    CGContextAddPath(context, outline);
+    CGContextFillPath(context);
   }
 
   CGContextRestoreGState(context);
@@ -333,6 +309,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
     _fontFamily = [NSString stringWithUTF8String:newViewProps.fontFamily.c_str()];
     _fontSize = newViewProps.size;
     _font = NanoIconResolveFont(_fontFamily, _fontSize);
+    _outlineFont = NanoIconResolveFont(_fontFamily, 1);
     _metricsValid = NO;
     fontChanged = YES;
     needsRedraw = YES;
@@ -417,6 +394,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
 - (void)_resolveFontIfMissing {
   if (_font || _fontFamily.length == 0) return;
   _font = NanoIconResolveFont(_fontFamily, _fontSize);
+  _outlineFont = NanoIconResolveFont(_fontFamily, 1);
   if (!_font) return;
   const auto &viewProps = static_cast<const NanoIconProps &>(*_props);
   [self _mapGlyphs:viewProps.codepoints];
