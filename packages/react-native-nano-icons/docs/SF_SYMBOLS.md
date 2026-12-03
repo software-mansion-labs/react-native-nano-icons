@@ -217,13 +217,17 @@ Monochrome rendering (what tab bars use) joins every layer into **one path** and
    - The part over nothing keeps normal winding and is drawn in both modes.
 
    Both parts go into one layer path, so multicolor shows no seam between them.
-4. **Canonical winding.** Every layer is re-oriented by contour containment (outer contours one direction, holes the other). PathKit's boolean ops return even-odd paths with arbitrary contour directions, and an SVG path string cannot carry the fill rule, so without this step a ring can turn into a filled shape under nonzero. Conic segments (from arcs) are converted to cubics first.
+4. **Canonical winding.** Every layer is brought to canonical winding: outer contours one direction, holes the other. Contours that do not touch are only reversed where needed, so their geometry stays exact. Touching or crossing contours are merged with PathKit's `simplify`, and the merge is used only if it keeps the layer's fill. Conic segments (from arcs) are converted to cubics first. Canonically wound paths can be joined into one nonzero path that fills their union, so the resolver joins layers instead of running boolean unions.
 
-The resolver also returns the monochrome silhouette as one path. It feeds the Android monochrome drawable and the join check in the tests.
+The monochrome silhouette is the join of the resolved layers. It feeds the Android monochrome drawable, which therefore matches what iOS draws from the same layers.
+
+**Checked path ops.** The remaining boolean ops (difference and intersection) go through `pathOpData`, which runs them on enlarged copies and verifies the result (see [Checked Path Ops](./PIPELINE.md#checked-path-ops)). When an op yields no correct result, a layer is left uncut, or a knockout is emitted fully reversed.
 
 *Example:* the SWM logo (navy plate + white frame + white lettering). The plate stays whole and the frame and lettering become knockout layers. Tinted, it is an engraved silhouette with see-through text. In color, the text is white on navy on any background.
 
 Icons without knockouts are not occluded. Each layer is re-oriented to canonical winding and painted back to front. Overlaps add up in the monochrome join, translucent layers blend over the layers beneath them, and adjacent colors leave no anti-aliasing seam. The Android monochrome drawable is the same layers joined into one nonzero path, so it matches the iOS monochrome symbol exactly. Icons with knockouts and only opaque ink resolve exactly as before translucency handling was added.
+
+**Misalignment gaps.** Layers of a stacked icon sometimes miss each other by a fraction of a unit, for example a cutout that is slightly larger than the shape drawn into it. In monochrome such a gap shows as a hairline through solid ink. For every hole of every layer, the area no layer covers is split into gaps (thinner than 0.1% of the icon size) and real holes, and the back layer is extended over the hole minus the real holes. This is done only when every layer above the back one is opaque, because the added area would show through a translucent layer.
 
 **Annotation transport.** `data-*` attributes do not survive flattening. When an input contains `data-nano-knockout`, prep flattens a second copy in which the annotated elements' explicit fills and strokes are replaced by a marker color (`#fe01fe`), and tags every parsed path whose fill differs between the two flattens. If the two flattens disagree on the shape count (e.g. an annotated element whose paint is inherited as `none`), the annotations are ignored with a warning. Tagged paths are never merged with untagged paths of the same color.
 

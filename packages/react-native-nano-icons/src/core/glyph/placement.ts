@@ -1,4 +1,5 @@
 import type { PathKitModule } from '../pathkit/types';
+import { rasterSafePathData } from '../pathkit/winding';
 
 function roundInt(n: number): number {
   return Math.round(n);
@@ -52,12 +53,17 @@ export function transformPathForFont(
     xOff: number;
     yOff: number;
     upm: number;
+    touchTolerance: number;
   }
 ): string {
-  const { vx, vy, scale, xOff, yOff, upm } = opts;
+  const { vx, vy, scale, xOff, yOff, upm, touchTolerance } = opts;
 
-  const p = PathKit.FromSVGString(d);
-  if (!p) return d;
+  const parsed = PathKit.FromSVGString(d);
+  if (!parsed) return d;
+  // Repairs the outline before placement.
+  const safe = rasterSafePathData(PathKit, parsed, touchTolerance);
+  const p = safe === null ? parsed : (PathKit.FromSVGString(safe) ?? parsed);
+  if (p !== parsed) parsed.delete?.();
 
   // Combined affine: placement + Y-flip for font coordinates.
   //   x' =  scale * (x - vx) + xOff

@@ -2,6 +2,7 @@ import path from 'node:path';
 
 import { shouldSkipPath } from '../glyph/parse';
 import type { PathKitModule } from '../pathkit/types';
+import { touchTolerance } from '../pathkit/winding';
 import { symbolsetContentsJson } from '../symbols/contents';
 import { contentBounds, resolveSymbolLayers } from '../symbols/layers';
 import { buildSymbolTemplate, isMulticolor } from '../symbols/template';
@@ -82,6 +83,7 @@ export async function prepareSymbol(
 
   const knockoutLayers = new Set<number>();
   const { layers, monochrome } = resolveSymbolLayers(pathkit, drawable, {
+    touchTolerance: touchTolerance(prepared.viewBox),
     onKnockoutLayer: (index) => {
       knockoutLayers.add(index);
       logger.info(

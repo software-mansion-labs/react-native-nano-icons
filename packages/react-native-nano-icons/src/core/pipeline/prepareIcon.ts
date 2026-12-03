@@ -4,6 +4,7 @@ import { toQuadraticPath } from '../font/quadratic';
 import { shouldSkipPath } from '../glyph/parse';
 import { computePlacement, transformPathForFont } from '../glyph/placement';
 import type { PathKitModule } from '../pathkit/types';
+import { touchTolerance } from '../pathkit/winding';
 import type { NanoLogger } from '../types';
 import { prepareSvgLayers } from './prepare';
 
@@ -93,6 +94,7 @@ export async function prepareIcon(
       xOff,
       yOff,
       upm: task.upm,
+      touchTolerance: touchTolerance(prepared.viewBox),
     });
     result.layers.push({
       fill: p.fill,

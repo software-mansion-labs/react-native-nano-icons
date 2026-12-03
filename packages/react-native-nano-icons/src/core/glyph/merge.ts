@@ -14,14 +14,15 @@ import type { ParsedPath } from './parse';
 export function mergeSameColorPaths(
   paths: ParsedPath[],
   pathkit: PathKitModule,
-  logger?: NanoLogger
+  logger?: NanoLogger,
+  tolerance?: number
 ): ParsedPath[] {
   if (paths.length <= 1) return paths;
 
   const analyses = new Map<number, WindingAnalysis | null>();
   const analysisOf = (index: number) => {
     if (!analyses.has(index)) {
-      analyses.set(index, analyzeWinding(pathkit, paths[index]!.d));
+      analyses.set(index, analyzeWinding(pathkit, paths[index]!.d, tolerance));
     }
     return analyses.get(index)!;
   };

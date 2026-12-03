@@ -122,6 +122,21 @@ export function signedArea(poly: Point[]): number {
   return a / 2;
 }
 
+export function windingAt(contours: Point[][], [px, py]: Point): number {
+  let winding = 0;
+  for (const poly of contours) {
+    for (let i = 0; i < poly.length; i++) {
+      const [x1, y1] = poly[i]!;
+      const [x2, y2] = poly[(i + 1) % poly.length]!;
+      if (y1 <= py !== y2 <= py) {
+        const x = x1 + ((py - y1) * (x2 - x1)) / (y2 - y1);
+        if (x > px) winding += y2 > y1 ? 1 : -1;
+      }
+    }
+  }
+  return winding;
+}
+
 export type Fingerprint = {
   area: number;
   bbox: [number, number, number, number];

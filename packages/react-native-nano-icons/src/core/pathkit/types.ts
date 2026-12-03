@@ -13,6 +13,7 @@ export type VerbMap = {
 
 export interface PathKitPath {
   delete?: () => void;
+  copy: () => PathKitPath;
 
   moveTo: (x: number, y: number) => void;
   lineTo: (x: number, y: number) => void;
