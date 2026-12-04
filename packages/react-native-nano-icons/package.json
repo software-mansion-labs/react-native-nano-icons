@@ -1,6 +1,6 @@
 {
   "name": "react-native-nano-icons",
-  "version": "1.1.0-main",
+  "version": "1.1.0",
   "description": "High-performance icon rendering for React Native & Expo.",
   "react-native": "./lib/module/index.js",
   "source": "src/index.ts",
