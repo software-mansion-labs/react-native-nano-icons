@@ -3,6 +3,7 @@ import {
   cmdsToPathData,
   contourToPolyline,
   ensureClosed,
+  fillTypes,
   orientedContours,
   pointInPolygon,
   reverseClosedContourKeepStart,
@@ -416,6 +417,32 @@ function fillMismatch(before: Polygons, after: Polygons): number {
   );
 }
 
+// Whether `after`, filled nonzero, matches the fill of `before`.
+export function fillKept(
+  PathKit: PathKitModule,
+  before: PathKitPath,
+  after: PathKitPath
+): boolean {
+  const V = verbMap(PathKit);
+  const polygonsOf = (path: PathKitPath) =>
+    splitContours(conicsToCubics(path.toCmds(), V), V).map((contour) =>
+      contourToPolyline(ensureClosed(contour, V), V, FILL_CHECK_CURVE_STEPS)
+    );
+  const evenOdd = before.getFillType?.() === fillTypes(PathKit).EVENODD;
+  const drawn = (windings: Windings) =>
+    evenOdd ? windings[0]! % 2 !== 0 : windings[0] !== 0;
+  const shapes = [polygonsOf(before), polygonsOf(after)];
+  return (
+    fillDisagreement(
+      shapes,
+      shapes,
+      drawn,
+      (windings) => windings[1] !== 0,
+      drawn
+    ) <= MAX_FILL_MISMATCH
+  );
+}
+
 // Contours drawn one way and free of overlaps, with the fill kept.
 function repairedContours(
   PathKit: PathKitModule,
@@ -534,9 +561,16 @@ function extent(paths: readonly PathKitPath[]): number {
 }
 
 // Scale factor that brings `paths` to RELIABLE_PATH_OPS_SIZE.
-function enlargementForPathOps(paths: readonly PathKitPath[]): number {
+export function enlargementForPathOps(paths: readonly PathKitPath[]): number {
   const size = extent(paths);
   return size > 0 ? RELIABLE_PATH_OPS_SIZE / size : 1;
+}
+
+// Scale factors to try in turn, starting from `enlargement`.
+export function pathOpAttemptScales(enlargement: number): number[] {
+  return PATH_OP_ATTEMPT_SIZES.map(
+    (size) => (enlargement * size) / RELIABLE_PATH_OPS_SIZE
+  );
 }
 
 export type PathOpKind = 'union' | 'intersect' | 'difference';

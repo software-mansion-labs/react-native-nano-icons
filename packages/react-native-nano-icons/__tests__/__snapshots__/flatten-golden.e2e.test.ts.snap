@@ -32,7 +32,7 @@ exports[`flatten seam golden — flattenSvg output broken/Air: flattened output 
     {
       "fill": "#001A72",
       "shape": {
-        "area": 27,
+        "area": 26,
         "bbox": [
           3.25,
           14.25,
@@ -201,7 +201,7 @@ exports[`flatten seam golden — flattenSvg output curved/Air: flattened output 
     {
       "fill": "#001A72",
       "shape": {
-        "area": 32,
+        "area": 31,
         "bbox": [
           4.25,
           3.25,
@@ -461,7 +461,7 @@ exports[`flatten seam golden — flattenSvg output duotone/EyeOpen: flattened ou
     {
       "fill": "#001A72",
       "shape": {
-        "area": 64,
+        "area": 60,
         "bbox": [
           8.25,
           8.25,
@@ -1995,7 +1995,7 @@ exports[`flatten seam golden — flattenSvg output outline/Air: flattened output
     {
       "fill": "#001A72",
       "shape": {
-        "area": 32,
+        "area": 31,
         "bbox": [
           4.25,
           3.25,

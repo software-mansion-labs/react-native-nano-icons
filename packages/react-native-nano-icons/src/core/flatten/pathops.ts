@@ -7,10 +7,17 @@ import {
   normPt,
   verbMap,
 } from '../pathkit/contours';
+import {
+  enlargementForPathOps,
+  fillKept,
+  pathOpAttemptScales,
+} from '../pathkit/winding';
 import type { SvgCommand } from './path';
 import type { Affine2D } from './transform';
 
 export class PathOpsError extends Error {}
+
+const STROKE_WORKING_SIZE = 96;
 
 type TrackedPath = { p: PathKitPath; moves: Point[] };
 
@@ -77,6 +84,45 @@ export function createPathOps(PathKit: PathKitModule) {
     return { p, moves };
   }
 
+  // Skia's stroker and path ops are accurate to about one unit, so they run
+  // on copies scaled up to a working size and the result is scaled back.
+  // A power of two keeps the round trip exact in Skia's float32 coordinates.
+  function workingScale(cmdSeqs: readonly (readonly SvgCommand[])[]): number {
+    const paths = cmdSeqs.map((cmds) => fromCommands(cmds, 'nonzero'));
+    const enlargement = enlargementForPathOps(paths.map((h) => h.p));
+    paths.forEach(dispose);
+    return 2 ** Math.round(Math.log2(enlargement));
+  }
+
+  // The stroker gains little past this size and emits far more segments,
+  // which grows the font. `tolerance` is 0.1% of the viewBox.
+  function strokeScale(tolerance: number): number {
+    const viewBoxSize = tolerance * 1000;
+    const enlargement = STROKE_WORKING_SIZE / viewBoxSize;
+    return Math.max(1, 2 ** Math.round(Math.log2(enlargement)));
+  }
+
+  // simplify can fill a region at one scale and not at another, so the op
+  // runs again at the other sizes until simplify keeps the fill.
+  function atWorkingScale<T>(
+    enlargement: number,
+    run: (factor: number) => { result: T; kept: boolean }
+  ): T {
+    let first: { result: T } | null = null;
+    for (const factor of pathOpAttemptScales(enlargement)) {
+      const attempt = run(factor);
+      if (attempt.kept) return attempt.result;
+      first ??= attempt;
+    }
+    return first!.result;
+  }
+
+  function enlarge(h: TrackedPath, factor: number): void {
+    if (factor === 1) return;
+    h.p.transform(factor, 0, 0, 0, factor, 0, 0, 0, 1);
+    h.moves = h.moves.map(([x, y]) => normPt([x * factor, y * factor]));
+  }
+
   function normalizedCmds(h: TrackedPath): Cmd[] {
     const p2 = PathKit.FromSVGString(h.p.toSVGString());
     const cmds = p2 ? p2.toCmds() : [];
@@ -84,7 +130,10 @@ export function createPathOps(PathKit: PathKitModule) {
     return cmds;
   }
 
-  function simplifyToWinding(h: TrackedPath): void {
+  // whether the simplified path keeps the fill
+  function simplifyToWinding(h: TrackedPath): boolean {
+    const before = h.p.copy();
+    let kept = true;
     try {
       h.p.simplify();
       const p2 = PathKit.FromSVGString(h.p.toSVGString());
@@ -92,16 +141,25 @@ export function createPathOps(PathKit: PathKitModule) {
         h.p.delete?.();
         h.p = p2;
       }
-    } catch {}
+      kept = fillKept(PathKit, before, h.p);
+    } catch {
+    } finally {
+      before.delete?.();
+    }
     h.p.setFillType(FILL.WINDING);
+    return kept;
   }
 
-  function toCommands(h: TrackedPath): SvgCommand[] {
+  function toCommands(h: TrackedPath, enlargement = 1): SvgCommand[] {
     const cmds = canonicalContourCmds(
       normalizedCmds(h),
       h.moves,
       h.moves.length === 0,
       V
+    ).map((cmd) =>
+      enlargement === 1
+        ? cmd
+        : [cmd[0]!, ...cmd.slice(1).map((n) => n / enlargement)]
     );
     const out: SvgCommand[] = [];
     for (const cmd of cmds) {
@@ -140,26 +198,33 @@ export function createPathOps(PathKit: PathKitModule) {
     if (!cmdSeqs.length) {
       return [];
     }
-    let skPath = fromCommands(cmdSeqs[0]!, fillRules[0]!);
-    try {
-      for (let i = 1; i < cmdSeqs.length; i++) {
-        const skPath2 = fromCommands(cmdSeqs[i]!, fillRules[i]!);
-        const merged = combine(skPath, skPath2, op);
-        dispose(skPath2);
-        if (merged === null) {
-          throw new PathOpsError('operation did not succeed');
+    return atWorkingScale(workingScale(cmdSeqs), (factor) => {
+      const operands = cmdSeqs.map((cmds, i) => {
+        const h = fromCommands(cmds, fillRules[i]!);
+        enlarge(h, factor);
+        return h;
+      });
+      let skPath = operands[0]!;
+      try {
+        for (let i = 1; i < operands.length; i++) {
+          const merged = combine(skPath, operands[i]!, op);
+          dispose(operands[i]!);
+          if (merged === null) {
+            operands.slice(i + 1).forEach(dispose);
+            throw new PathOpsError('operation did not succeed');
+          }
+          // the result keeps its own fill rule until simplify resolves it
+          // below: relabelling it nonzero here would leave hole contours
+          // wound as if they still subtract, and simplify would discard them
+          dispose(skPath);
+          skPath = merged;
         }
-        // the result keeps its own fill rule until simplify resolves it below:
-        // relabelling it nonzero here would leave hole contours wound as if
-        // they still subtract, and simplify would then discard them
+        const kept = simplifyToWinding(skPath);
+        return { result: toCommands(skPath, factor), kept };
+      } finally {
         dispose(skPath);
-        skPath = merged;
       }
-      simplifyToWinding(skPath);
-      return toCommands(skPath);
-    } finally {
-      dispose(skPath);
-    }
+    });
   }
 
   return {
@@ -179,13 +244,17 @@ export function createPathOps(PathKit: PathKitModule) {
 
     // simplified path filled using the "nonzero" winding rule
     removeOverlaps(cmds: Iterable<SvgCommand>, fillRule: string): SvgCommand[] {
-      const h = fromCommands(cmds, fillRule);
-      try {
-        simplifyToWinding(h);
-        return toCommands(h);
-      } finally {
-        dispose(h);
-      }
+      const seq = [...cmds];
+      return atWorkingScale(workingScale([seq]), (factor) => {
+        const h = fromCommands(seq, fillRule);
+        enlarge(h, factor);
+        try {
+          const kept = simplifyToWinding(h);
+          return { result: toCommands(h, factor), kept };
+        } finally {
+          dispose(h);
+        }
+      });
     },
 
     transformCmds(cmds: Iterable<SvgCommand>, affine: Affine2D): SvgCommand[] {
@@ -214,7 +283,7 @@ export function createPathOps(PathKit: PathKitModule) {
       svgLinejoin: string,
       strokeWidth: number,
       strokeMiterlimit: number,
-      _tolerance: number,
+      tolerance: number,
       dashArray: readonly number[] = [],
       dashOffset = 0.0
     ): SvgCommand[] {
@@ -227,52 +296,60 @@ export function createPathOps(PathKit: PathKitModule) {
         throw new Error(`Unsupported join ${svgLinejoin}`);
       }
       // the input path's fill_rule doesn't affect the stroked result
-      const h = fromCommands(cmds, 'nonzero');
-      const work = PathKit.NewPath(h.p);
-      let strokedPath: PathKitPath;
-      try {
-        if (dashArray.length === 2 && typeof work.dash === 'function') {
-          work.dash(
-            Number(dashArray[0]),
-            Number(dashArray[1]),
-            dashOffset || 0
-          );
+      const seq = [...cmds];
+      return atWorkingScale(strokeScale(tolerance), (factor) => {
+        const h = fromCommands(seq, 'nonzero');
+        enlarge(h, factor);
+        const work = PathKit.NewPath(h.p);
+        let strokedPath: PathKitPath;
+        try {
+          if (dashArray.length === 2 && typeof work.dash === 'function') {
+            work.dash(
+              Number(dashArray[0]) * factor,
+              Number(dashArray[1]) * factor,
+              (dashOffset || 0) * factor
+            );
+          }
+          let stroked = work.stroke({
+            width: strokeWidth * factor,
+            cap,
+            join,
+            miter_limit: strokeMiterlimit,
+          });
+          if (!stroked || typeof stroked.toCmds !== 'function') stroked = work;
+          if (stroked !== work) work.delete?.();
+          strokedPath = stroked;
+        } catch {
+          strokedPath = work;
         }
-        let stroked = work.stroke({
-          width: strokeWidth,
-          cap,
-          join,
-          miter_limit: strokeMiterlimit,
-        });
-        if (!stroked || typeof stroked.toCmds !== 'function') stroked = work;
-        if (stroked !== work) work.delete?.();
-        strokedPath = stroked;
-      } catch {
-        strokedPath = work;
-      }
-      const result: TrackedPath = { p: strokedPath, moves: [] };
-      try {
-        simplifyToWinding(result);
-        return toCommands(result);
-      } finally {
-        dispose(h);
-        dispose(result);
-      }
+        const result: TrackedPath = { p: strokedPath, moves: [] };
+        try {
+          const kept = simplifyToWinding(result);
+          return { result: toCommands(result, factor), kept };
+        } finally {
+          dispose(h);
+          dispose(result);
+        }
+      });
     },
 
     // the path's absolute area
     pathArea(cmds: Iterable<SvgCommand>, fillRule: string): number {
-      const h = fromCommands(cmds, fillRule);
-      try {
-        simplifyToWinding(h);
+      const seq = [...cmds];
+      return atWorkingScale(workingScale([seq]), (factor) => {
+        const h = fromCommands(seq, fillRule);
+        enlarge(h, factor);
         try {
-          return contoursArea(normalizedCmds(h), V);
-        } catch {
-          return 0.0;
+          const kept = simplifyToWinding(h);
+          let area = 0.0;
+          try {
+            area = contoursArea(normalizedCmds(h), V) / factor ** 2;
+          } catch {}
+          return { result: area, kept };
+        } finally {
+          dispose(h);
         }
-      } finally {
-        dispose(h);
-      }
+      });
     },
   };
 }
