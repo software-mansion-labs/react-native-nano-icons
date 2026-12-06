@@ -5,7 +5,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 5,
     "shape": {
-      "area": 70200,
+      "area": 70783,
       "bbox": [
         208,
         242,
@@ -19,7 +19,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 4,
     "shape": {
-      "area": 106779,
+      "area": 107658,
       "bbox": [
         175,
         175,
@@ -75,7 +75,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 3,
     "shape": {
-      "area": 79744,
+      "area": 80261,
       "bbox": [
         208,
         242,
@@ -89,7 +89,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 5,
     "shape": {
-      "area": 481553,
+      "area": 483608,
       "bbox": [
         175,
         175,
@@ -131,11 +131,11 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 3,
     "shape": {
-      "area": 414704,
+      "area": 414913,
       "bbox": [
         208,
-        182.73,
-        810.68,
+        182.56,
+        810.79,
         792,
       ],
       "contours": 3,
@@ -159,11 +159,11 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 4,
     "shape": {
-      "area": 500177,
+      "area": 500907,
       "bbox": [
-        143,
+        142,
         242,
-        857,
+        858,
         758,
       ],
       "contours": 4,
@@ -551,7 +551,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 2,
     "shape": {
-      "area": 96,
+      "area": 101,
       "bbox": [
         508,
         623,
@@ -887,7 +887,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 2,
     "shape": {
-      "area": 44,
+      "area": 39,
       "bbox": [
         506,
         712,
@@ -971,7 +971,7 @@ exports[`pipeline golden — glyph geometry compiled glyph outlines match their 
   {
     "contourCount": 3,
     "shape": {
-      "area": 605515,
+      "area": 607386,
       "bbox": [
         175,
         175,

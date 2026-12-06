@@ -17,6 +17,8 @@ import type { Affine2D } from './transform';
 
 export class PathOpsError extends Error {}
 
+const STROKE_WORKING_SIZE = 96;
+
 type TrackedPath = { p: PathKitPath; moves: Point[] };
 
 export function createPathOps(PathKit: PathKitModule) {
@@ -85,17 +87,19 @@ export function createPathOps(PathKit: PathKitModule) {
   // Skia's stroker and path ops are accurate to about one unit, so they run
   // on copies scaled up to a working size and the result is scaled back.
   // A power of two keeps the round trip exact in Skia's float32 coordinates.
-  function workingScale(
-    cmdSeqs: readonly (readonly SvgCommand[])[],
-    margin = 0
-  ): number {
+  function workingScale(cmdSeqs: readonly (readonly SvgCommand[])[]): number {
     const paths = cmdSeqs.map((cmds) => fromCommands(cmds, 'nonzero'));
-    const enlargement = enlargementForPathOps(
-      paths.map((h) => h.p),
-      margin
-    );
+    const enlargement = enlargementForPathOps(paths.map((h) => h.p));
     paths.forEach(dispose);
     return 2 ** Math.round(Math.log2(enlargement));
+  }
+
+  // The stroker gains little past this size and emits far more segments,
+  // which grows the font. `tolerance` is 0.1% of the viewBox.
+  function strokeScale(tolerance: number): number {
+    const viewBoxSize = tolerance * 1000;
+    const enlargement = STROKE_WORKING_SIZE / viewBoxSize;
+    return Math.max(1, 2 ** Math.round(Math.log2(enlargement)));
   }
 
   // simplify can fill a region at one scale and not at another, so the op
@@ -279,7 +283,7 @@ export function createPathOps(PathKit: PathKitModule) {
       svgLinejoin: string,
       strokeWidth: number,
       strokeMiterlimit: number,
-      _tolerance: number,
+      tolerance: number,
       dashArray: readonly number[] = [],
       dashOffset = 0.0
     ): SvgCommand[] {
@@ -293,7 +297,7 @@ export function createPathOps(PathKit: PathKitModule) {
       }
       // the input path's fill_rule doesn't affect the stroked result
       const seq = [...cmds];
-      return atWorkingScale(workingScale([seq], strokeWidth), (factor) => {
+      return atWorkingScale(strokeScale(tolerance), (factor) => {
         const h = fromCommands(seq, 'nonzero');
         enlarge(h, factor);
         const work = PathKit.NewPath(h.p);

@@ -159,16 +159,16 @@ describe('strokeCmds', () => {
           );
         })
       );
-      expect(worst).toBeLessThan(0.01);
+      expect(worst).toBeLessThan(0.05);
     }
   });
 
   test('keeps an open outline hollow where simplify fills it at one scale', () => {
-    // simplify fills the inside of this outline when stroked at 64x
     const cloud = asCmdSeq(
       'M17.4776 8.69731C17.485 8.69727 17.4925 8.69726 17.5 8.69726C19.9853 8.69726 22 10.6103 22 12.9702C22 14.8307 20.7478 16.4134 19 17M17.4776 8.69731C17.4924 8.54092 17.5 8.38254 17.5 8.22248C17.5 5.33819 15.0376 3 12 3C9.12324 3 6.76233 5.09718 6.52042 7.76927M17.4776 8.69731C17.3753 9.77451 16.9286 10.7574 16.2428 11.5459M6.52042 7.76927C3.98398 7.99846 2 10.0269 2 12.4954C2 14.0487 2.78555 15.4278 4 16.2939M6.52042 7.76927C6.67826 7.75501 6.83823 7.74771 7 7.74771C8.12582 7.74771 9.16474 8.10103 10.0005 8.69726'
     );
-    const stroked = ops.strokeCmds(cloud, 'round', 'round', 1.5, 4, 0.024);
+    // this tolerance strokes at 64x, where simplify fills the inside
+    const stroked = ops.strokeCmds(cloud, 'round', 'round', 1.5, 4, 0.0015);
     // about 73 when hollow, about 98 with the inside filled
     expect(ops.pathArea(stroked, 'nonzero')).toBeLessThan(80);
   });

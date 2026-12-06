@@ -253,7 +253,7 @@ exports[`flatten seam golden — flattenSvg output curved/Alarm: flattened outpu
     {
       "fill": "#001A72",
       "shape": {
-        "area": 406,
+        "area": 407,
         "bbox": [
           3.25,
           4.25,
@@ -331,7 +331,7 @@ exports[`flatten seam golden — flattenSvg output duotone/Alarm: flattened outp
     {
       "fill": "#001A72",
       "shape": {
-        "area": 406,
+        "area": 407,
         "bbox": [
           3.25,
           4.25,
@@ -409,12 +409,12 @@ exports[`flatten seam golden — flattenSvg output duotone/Dislike: flattened ou
     {
       "fill": "#001A72",
       "shape": {
-        "area": 385,
+        "area": 386,
         "bbox": [
           3.25,
           3.25,
-          21.31,
-          21.51,
+          21.32,
+          21.53,
         ],
         "contours": 2,
       },
@@ -1868,7 +1868,7 @@ exports[`flatten seam golden — flattenSvg output nested/swm-walker-overlay: fl
         "area": 3,
         "bbox": [
           101.88,
-          65.86,
+          65.85,
           107.88,
           69.3,
         ],
@@ -2047,7 +2047,7 @@ exports[`flatten seam golden — flattenSvg output outline/Alarm: flattened outp
     {
       "fill": "#001A72",
       "shape": {
-        "area": 406,
+        "area": 407,
         "bbox": [
           3.25,
           4.25,
@@ -2125,7 +2125,7 @@ exports[`flatten seam golden — flattenSvg output outline/ArrowCircleDown: flat
     {
       "fill": "#001A72",
       "shape": {
-        "area": 513,
+        "area": 514,
         "bbox": [
           2.25,
           2.25,

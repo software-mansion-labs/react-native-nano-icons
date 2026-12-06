@@ -560,12 +560,9 @@ function extent(paths: readonly PathKitPath[]): number {
   );
 }
 
-// Scale factor that brings `paths`, grown by `margin`, to RELIABLE_PATH_OPS_SIZE.
-export function enlargementForPathOps(
-  paths: readonly PathKitPath[],
-  margin = 0
-): number {
-  const size = extent(paths) + margin;
+// Scale factor that brings `paths` to RELIABLE_PATH_OPS_SIZE.
+export function enlargementForPathOps(paths: readonly PathKitPath[]): number {
+  const size = extent(paths);
   return size > 0 ? RELIABLE_PATH_OPS_SIZE / size : 1;
 }
 
