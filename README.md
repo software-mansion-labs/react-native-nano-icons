@@ -156,7 +156,7 @@ Bare apps don't have a prebuild step, so you run the same pipeline via the CLI:
 
    This works exactly like the config plugin, removing any necessity for manual Xcode/Android Studio font linking steps.
 
-3. **Rebuild** – For iOS and Android, rebuild the native app once. On iOS, run `pod install` in `ios/` first. After that, the [Metro plugin](#4-add-the-metro-plugin) picks up SVG edits without a rebuild.
+3. **Rebuild** – For iOS and Android, rebuild the native app once. On iOS, run `pod install` in `ios/` first (or `npx react-native spm` with SwiftPM). After that, the [Metro plugin](#4-add-the-metro-plugin) picks up SVG edits without a rebuild.
 
 > [!NOTE]
 > With `"web": true` on an icon set, the `my-icons` set also gets `assets/icons/nanoicons/my-icons.woff2` next to its `.ttf`. See [Web](#-web) for loading it.

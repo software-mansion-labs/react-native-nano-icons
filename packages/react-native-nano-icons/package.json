@@ -18,7 +18,8 @@
     "android",
     "common",
     "react-native.config.js",
-    "react-native-nano-icons.podspec"
+    "react-native-nano-icons.podspec",
+    "Package.swift"
   ],
   "scripts": {
     "build": "yarn clean && yarn build:node-entry && bob build && yarn build:core && yarn build:cli && yarn build:plugin && yarn build:metro && yarn build:scripts && del-cli 'lib/typescript/**/*.d.ts.map'",
@@ -221,5 +222,8 @@
         }
       }
     }
+  },
+  "swiftpmConfig": {
+    "name": "ReactNativeNanoIcons"
   }
 }
