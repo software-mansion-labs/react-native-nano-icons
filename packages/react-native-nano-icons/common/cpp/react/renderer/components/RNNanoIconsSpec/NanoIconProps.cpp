@@ -43,8 +43,46 @@ void NanoIconProps::setProp(
     RawPropsPropNameHash hash,
     const char *propName,
     const RawValue &value) {
+  // With enableCppPropsIteratorSetter, RN copies the previous props and calls
+  // setProp only for the props that changed, so every field needs a case here.
   ViewProps::setProp(context, hash, propName, value);
+  static const auto defaults = NanoIconProps{};
   switch (hash) {
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("fontFamily"):
+      fromRawValue(context, value, fontFamily, defaults.fontFamily);
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("codepoints"):
+      fromRawValue(context, value, codepoints, defaults.codepoints);
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("colors"):
+      fromRawValue(context, value, colors, defaults.colors);
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("color"):
+      fromRawValue(context, value, color, defaults.color);
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("tintLayers"):
+      fromRawValue(context, value, tintLayers, defaults.tintLayers);
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("size"):
+      fromRawValue(context, value, size, defaults.size);
+      applyGlyphDimensions();
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("fontScale"):
+      fromRawValue(context, value, fontScale, defaults.fontScale);
+      applyGlyphDimensions();
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("advanceWidth"):
+      fromRawValue(context, value, advanceWidth, defaults.advanceWidth);
+      applyGlyphDimensions();
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("unitsPerEm"):
+      fromRawValue(context, value, unitsPerEm, defaults.unitsPerEm);
+      applyGlyphDimensions();
+      break;
+    case CONSTEXPR_RAW_PROPS_KEY_HASH("squareGlyphScale"):
+      fromRawValue(context, value, squareGlyphScale, defaults.squareGlyphScale);
+      applyGlyphDimensions();
+      break;
     case CONSTEXPR_RAW_PROPS_KEY_HASH("width"):
       hasStyleWidth = value.hasValue();
       applyGlyphDimensions();
