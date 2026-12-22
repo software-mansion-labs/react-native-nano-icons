@@ -6,6 +6,7 @@
 #import <react/renderer/components/RNNanoIconsSpec/NanoIconViewComponentDescriptor.h>
 #import <react/renderer/components/RNNanoIconsSpec/NanoIconProps.h>
 #import "NanoIconInlineBaseline.h"
+#include <algorithm>
 #include <unordered_map>
 
 using namespace facebook::react;
@@ -20,21 +21,42 @@ static CGPathRef NanoIconOutlineForGlyph(CTFontRef font, CGGlyph glyph) {
   return outline;
 }
 
-// Forward-declare so the layer subclass can call the drawing method.
+// Icons drawn so far, one image per distinct look. Views that show the same icon
+// share it instead of each drawing and holding their own bitmap.
+static NSCache<NSData *, UIImage *> *NanoIconImageCache(void) {
+  static NSCache<NSData *, UIImage *> *cache;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    cache = [NSCache new];
+    cache.totalCostLimit = 4 * 1024 * 1024;
+  });
+  return cache;
+}
+
+static BOOL NanoIconIsOutsideSRGB(CGColorRef color) {
+  CGColorSpaceRef space = CGColorGetColorSpace(color);
+  if (!CGColorSpaceIsWideGamutRGB(space)) return NO;
+  // UIKit colors are in extended sRGB, which only leaves sRGB outside 0...1.
+  if (!CFEqual(CGColorSpaceGetName(space) ?: CFSTR(""), kCGColorSpaceExtendedSRGB)) return YES;
+  const CGFloat *components = CGColorGetComponents(color);
+  return std::any_of(components, components + 3, [](CGFloat value) { return value < 0 || value > 1; });
+}
+
+// Forward-declare so the layer subclass can call the display method.
 @interface NanoIconView ()
 - (void)_resolveFontIfMissing;
-- (void)_drawIconInContext:(CGContextRef)context bounds:(CGRect)bounds;
+- (void)_displayIconInLayer:(CALayer *)layer;
 @end
 
-// Lightweight sublayer for inline-in-Text icons. Provides a shifted pixel
-// buffer so the icon can overflow the Yoga frame without a full UIView.
+// Lightweight sublayer for inline-in-Text icons. Its frame is shifted so the
+// icon can overflow the Yoga frame without a full UIView.
 @interface NanoIconDrawingLayer : CALayer
 @property (nonatomic, weak) NanoIconView *owner;
 @end
 
 @implementation NanoIconDrawingLayer
-- (void)drawInContext:(CGContextRef)ctx {
-  [self.owner _drawIconInContext:ctx bounds:self.bounds];
+- (void)display {
+  [self.owner _displayIconInLayer:self];
 }
 @end
 
@@ -81,9 +103,9 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
   CGFloat _baselineOffset;
   BOOL _baselineOffsetValid;
 
-  // Drawing sublayer for inline icons — provides a shifted pixel buffer so the
-  // icon can overflow the Yoga frame. Lighter than a UIView (no responder chain,
-  // hit testing, or accessibility). Standalone icons draw directly via drawRect:.
+  // Drawing sublayer for inline icons — shifted so the icon can overflow the
+  // Yoga frame. Lighter than a UIView (no responder chain, hit testing, or
+  // accessibility). Standalone icons use the view's own layer.
   CALayer *_drawingLayer;
 }
 
@@ -95,6 +117,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
     self.backgroundColor = [UIColor clearColor];
     self.clipsToBounds = NO;
     self.contentMode = UIViewContentModeRedraw;
+    self.layer.needsDisplayOnBoundsChange = YES;
 
     _fitScale = 1.0;
     _baselinePosition = CGPointZero;
@@ -152,7 +175,6 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
   layer.owner = self;
   layer.opaque = NO;
   layer.needsDisplayOnBoundsChange = YES;
-  layer.contentsScale = [UIScreen mainScreen].scale;
   [self.layer addSublayer:layer];
   _drawingLayer = layer;
 }
@@ -190,7 +212,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
   [self _layoutDrawingLayer];
 }
 
-// Standalone icons draw in drawRect:. An icon that needs a baseline correction
+// Standalone icons use the view's own layer. An icon that needs a baseline correction
 // draws in a sublayer shifted by the offset instead, so it can overflow the
 // Yoga frame without moving the view itself.
 - (void)_layoutDrawingLayer {
@@ -198,7 +220,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
     if (_drawingLayer) {
       [_drawingLayer removeFromSuperlayer];
       _drawingLayer = nil;
-      [self setNeedsDisplay];
+      [self.layer setNeedsDisplay];
     }
     return;
   }
@@ -211,16 +233,75 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
     _drawingLayer.frame = frame;
     [CATransaction commit];
   }
-  if (created) [_drawingLayer setNeedsDisplay];
+  if (created) {
+    [_drawingLayer setNeedsDisplay];
+    self.layer.contents = nil;
+  }
 }
 
 #pragma mark - Drawing
 
-// Standalone icons draw directly in this view's drawRect:.
-- (void)drawRect:(CGRect)rect {
+- (void)displayLayer:(CALayer *)layer {
   if (_drawingLayer) return;
-  CGContextRef ctx = UIGraphicsGetCurrentContext();
-  if (ctx) [self _drawIconInContext:ctx bounds:self.bounds];
+  [self _displayIconInLayer:layer];
+}
+
+- (void)_displayIconInLayer:(CALayer *)layer {
+  UIImage *image = [self _imageWithSize:layer.bounds.size];
+  [CATransaction begin];
+  [CATransaction setDisableActions:YES];
+  layer.contents = (__bridge id)image.CGImage;
+  [CATransaction commit];
+}
+
+- (UIImage *)_imageWithSize:(CGSize)size {
+  UITraitCollection *traits = self.traitCollection;
+  CGFloat scale = traits.displayScale > 0 ? traits.displayScale : [UIScreen mainScreen].scale;
+  // RN's pixel rounding leaves float noise in sizes. Without dropping it, 52.000004 points
+  // would get an extra pixel and the icon would be resampled.
+  CGSize pixels = CGSizeMake(round(size.width * scale * 100) / 100, round(size.height * scale * 100) / 100);
+  if (!_font || !_outlineFont || _glyphs.empty() || pixels.width <= 0 || pixels.height <= 0) return nil;
+
+  NSData *key = [self _imageKeyWithPixels:pixels];
+  UIImage *image = [NanoIconImageCache() objectForKey:key];
+  if (image) return image;
+
+  UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat formatForTraitCollection:traits];
+  format.scale = 1;
+  format.opaque = NO;
+  // By default, wide color screens get 16-bit bitmaps, which are slower to draw and twice the size.
+  format.preferredRange = UIGraphicsImageRendererFormatRangeStandard;
+  for (size_t i = 0; i < _glyphs.size(); i++) {
+    CGColorRef color = [self _colorForLayer:i];
+    if (color && NanoIconIsOutsideSRGB(color)) format.preferredRange = UIGraphicsImageRendererFormatRangeExtended;
+  }
+  CGSize imageSize = CGSizeMake(ceil(pixels.width), ceil(pixels.height));
+  UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:imageSize format:format];
+  image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+    CGContextScaleCTM(context.CGContext, imageSize.width / size.width, imageSize.height / size.height);
+    [self _drawIconInContext:context.CGContext bounds:(CGRect){CGPointZero, size}];
+  }];
+  NSUInteger cost = CGImageGetBytesPerRow(image.CGImage) * CGImageGetHeight(image.CGImage);
+  [NanoIconImageCache() setObject:image forKey:key cost:cost];
+  return image;
+}
+
+// Everything _drawIconInContext:bounds: depends on. Fonts are never released and
+// UIKit's color spaces are singletons, so their addresses identify them.
+- (NSData *)_imageKeyWithPixels:(CGSize)size {
+  std::vector<double> key = {(double)(uintptr_t)_outlineFont, size.width, size.height};
+  for (size_t i = 0; i < _glyphs.size(); i++) {
+    key.push_back(_glyphs[i]);
+    CGColorRef color = [self _colorForLayer:i];
+    size_t count = color ? CGColorGetNumberOfComponents(color) : 0;
+    key.push_back((double)(uintptr_t)(color ? CGColorGetColorSpace(color) : NULL));
+    key.push_back(count);
+    const CGFloat *components = color ? CGColorGetComponents(color) : NULL;
+    key.insert(key.end(), components, components + count);
+  }
+  const auto &viewProps = static_cast<const NanoIconProps &>(*_props);
+  key.insert(key.end(), {(double)viewProps.squareGlyphScale, (double)viewProps.advanceWidth, (double)viewProps.unitsPerEm});
+  return [NSData dataWithBytes:key.data() length:key.size() * sizeof(double)];
 }
 
 // Render multi-color icons by drawing each color layer glyph at the same
@@ -382,6 +463,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
 - (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
   [super traitCollectionDidChange:previousTraitCollection];
 
+  if (self.traitCollection.displayScale != previousTraitCollection.displayScale) [self _setNeedsRedraw];
   if (_layerColors.count == 0 && !_tintColor) return;
   if (![self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previousTraitCollection]) {
     return;
@@ -406,7 +488,7 @@ static void NanoIconTrackLiveView(NanoIconView *view) {
   if (_drawingLayer) {
     [_drawingLayer setNeedsDisplay];
   } else {
-    [self setNeedsDisplay];
+    [self.layer setNeedsDisplay];
   }
 }
 
