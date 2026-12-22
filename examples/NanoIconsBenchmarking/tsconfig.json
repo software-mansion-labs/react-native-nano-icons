@@ -3,7 +3,6 @@
   "compilerOptions": {
     "noEmit": true,
     "strict": true,
-    "baseUrl": ".",
     "paths": {
       "react-native-nano-icons": [
         "../../packages/react-native-nano-icons/src/index"
