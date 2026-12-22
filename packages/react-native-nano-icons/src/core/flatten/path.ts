@@ -354,7 +354,7 @@ export function walkPath(d: string, callback: WalkCallback): string {
   // iteration gives us exploded commands
   const exploded = parseSvgPath(d, true);
   for (let idx = 0; idx < exploded.length; idx++) {
-    // eslint-disable-next-line prefer-const
+    // oxlint-disable-next-line prefer-const
     let [cmd, args] = exploded[idx]!;
     checkCmd(cmd, args);
     if (idx === 0 && cmd === 'm') {

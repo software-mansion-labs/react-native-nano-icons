@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "declaration": true,
     "preserveSymlinks": true,
     "target": "es6",
@@ -10,6 +9,7 @@
     "allowSyntheticDefaultImports": true,
     "moduleResolution": "bundler",
     "lib": ["es6", "dom", "ES2021"],
+    "types": ["*"],
     "esModuleInterop": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
