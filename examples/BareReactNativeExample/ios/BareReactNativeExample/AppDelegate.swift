@@ -22,15 +22,30 @@ class AppDelegate: ExpoAppDelegate {
     reactNativeDelegate = delegate
     reactNativeFactory = factory
 
-    window = UIWindow(frame: UIScreen.main.bounds)
-
-    factory.startReactNative(
-      withModuleName: "BareReactNativeExample",
-      in: window,
-      launchOptions: launchOptions
-    )
-
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+}
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard
+      let windowScene = scene as? UIWindowScene,
+      let appDelegate = UIApplication.shared.delegate as? AppDelegate
+    else {
+      return
+    }
+
+    let window = UIWindow(windowScene: windowScene)
+
+    appDelegate.window = window
+    appDelegate.reactNativeFactory?.startReactNative(
+      withModuleName: "BareReactNativeExample",
+      in: window
+    )
   }
 }
 
