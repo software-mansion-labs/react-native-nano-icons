@@ -88,6 +88,23 @@ module.exports = mergeConfig(defaultConfig, {
           platform,
         );
       }
+
+      // Map this exports-only subpath by hand since package exports are off.
+      if (moduleName === '@react-navigation/elements/internal') {
+        const elementsPkg = require.resolve(
+          '@react-navigation/elements/package.json',
+          { paths: [appRoot] },
+        );
+
+        return {
+          type: 'sourceFile',
+          filePath: path.join(
+            path.dirname(elementsPkg),
+            'lib/module/internal.js',
+          ),
+        };
+      }
+
       return context.resolveRequest(context, moduleName, platform);
     },
 

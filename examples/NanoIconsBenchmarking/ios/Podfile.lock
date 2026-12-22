@@ -1996,7 +1996,7 @@ PODS:
     - React-RCTFBReactNativeSpec
     - ReactCommon/turbomodule/core
     - SocketRocket
-  - react-native-nano-icons (0.1.2):
+  - react-native-nano-icons (1.1.0-main):
     - boost
     - DoubleConversion
     - fast_float
@@ -2010,6 +2010,7 @@ PODS:
     - React-Core
     - React-debug
     - React-Fabric
+    - React-FabricComponents
     - React-featureflags
     - React-graphics
     - React-ImageManager
@@ -2696,7 +2697,35 @@ PODS:
     - React-perflogger (= 0.83.2)
     - React-utils (= 0.83.2)
     - SocketRocket
-  - RNScreens (4.23.0):
+  - ReactNavigation (8.0.0-alpha.53):
+    - boost
+    - DoubleConversion
+    - fast_float
+    - fmt
+    - glog
+    - hermes-engine
+    - RCT-Folly
+    - RCT-Folly/Fabric
+    - RCTRequired
+    - RCTTypeSafety
+    - React-Core
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/bridging
+    - ReactCommon/turbomodule/core
+    - SocketRocket
+    - Yoga
+  - RNScreens (4.31.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -2723,10 +2752,10 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNScreens/common (= 4.23.0)
+    - RNScreens/common (= 4.31.0)
     - SocketRocket
     - Yoga
-  - RNScreens/common (4.23.0):
+  - RNScreens/common (4.31.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -2918,6 +2947,7 @@ DEPENDENCIES:
   - ReactAppDependencyProvider (from `build/generated/ios/ReactAppDependencyProvider`)
   - ReactCodegen (from `build/generated/ios/ReactCodegen`)
   - ReactCommon/turbomodule/core (from `../node_modules/react-native/ReactCommon`)
+  - "ReactNavigation (from `../node_modules/@react-navigation/native`)"
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - SocketRocket (~> 0.7.1)
@@ -3116,6 +3146,8 @@ EXTERNAL SOURCES:
     :path: build/generated/ios/ReactCodegen
   ReactCommon:
     :path: "../node_modules/react-native/ReactCommon"
+  ReactNavigation:
+    :path: "../node_modules/@react-navigation/native"
   RNScreens:
     :path: "../node_modules/react-native-screens"
   RNSVG:
@@ -3141,7 +3173,7 @@ SPEC CHECKSUMS:
   FBLazyVector: f1200e6ef6cf24885501668bdbb9eff4cf48843f
   fmt: a40bb5bd0294ea969aaaba240a927bd33d878cdd
   glog: 5683914934d5b6e4240e497e0f4a3b42d1854183
-  hermes-engine: 95f57981a43693a5e1acdda555721d76577cfbf2
+  hermes-engine: 91f912b811e48e2e2ac0f6ee27161a42b6e82a9a
   libavif: 5f8e715bea24debec477006f21ef9e95432e254d
   libdav1d: 23581a4d8ec811ff171ed5e2e05cd27bad64c39f
   libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
@@ -3181,7 +3213,7 @@ SPEC CHECKSUMS:
   React-logger: 49a2029a7c055bf0ef005fec0955c2548fe88f12
   React-Mapbuffer: 2859d1e7202df918c8578db97deb5767b337dff9
   React-microtasksnativemodule: e811b68410bc71e77b91a700b527dc39661f6fc4
-  react-native-nano-icons: d01d4788806e414db2a06fd6f8c1de5eb4573076
+  react-native-nano-icons: dd564f7ef757e03edf9aa4ad3d7607db0f52c3ad
   react-native-release-profiler: 12729af9f7bd9b14426bd4610af28d5e4b4a0f0c
   react-native-safe-area-context: c00143b4823773bba23f2f19f85663ae89ceb460
   React-NativeModulesApple: 5327be5c0d9734f0c6db2219f3c20c13aef13884
@@ -3217,7 +3249,8 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: d69159b417e8c9d82b8fe4d0a27def4c3e8f767f
   ReactCodegen: 7456de84eece108533dd15d52a6fc123802cf2ce
   ReactCommon: b3a9c15f0c2f4849cac0cf01e626cfa7f1a2e887
-  RNScreens: afaf526a9c804c3b4503f950cf3e67ed81e29ada
+  ReactNavigation: bce39f80450ab57d0719cd8ecf6e6faea32be1f9
+  RNScreens: f262439d041e0580525f75020baf6f343371f717
   RNSVG: 595abfa0f9ac26d56afcaaedf4e37a00f54cab71
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
   SDWebImageAVIFCoder: afe194a084e851f70228e4be35ef651df0fc5c57
@@ -3226,6 +3259,6 @@ SPEC CHECKSUMS:
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 3d56e80930898685da43cbf53b5843932df8e765
 
-PODFILE CHECKSUM: 550e9fb4a6d9095680a4c066363820c5573217a5
+PODFILE CHECKSUM: eac0fbaccb90bae1444658eaac7a06f0123342f1
 
-COCOAPODS: 1.15.2
+COCOAPODS: 1.16.2

@@ -1,0 +1,39 @@
+diff --git a/android/src/main/java/org/reactnavigation/WindowInsetsView.kt b/android/src/main/java/org/reactnavigation/WindowInsetsView.kt
+index ba45061503f2e98d118f1726e80d3ba457e6bec5..e32e81b26ae428d4640b322c52d05c38e26a86db 100644
+--- a/android/src/main/java/org/reactnavigation/WindowInsetsView.kt
++++ b/android/src/main/java/org/reactnavigation/WindowInsetsView.kt
+@@ -155,7 +155,7 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
+ 
+     if (hasInsetsChangeListener && measurement != sentInsets) {
+       val reactContext = context as ThemedReactContext
+-      val dispatcher = UIManagerHelper.getEventDispatcher(reactContext) ?: return
++      val dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, id) ?: return
+ 
+       // We send asynchronous events during animations, since synchronous events wait for the JS thread,
+       // and only the first synchronous event per view is sent in a frame
+diff --git a/android/src/main/jni/WindowInsetsView.cpp b/android/src/main/jni/WindowInsetsView.cpp
+index 5bc60de1dab5172d314eacb8c764c591cd1e3a8b..4df4e57cc8eed7740ef8a39715c434817aba57ad 100644
+--- a/android/src/main/jni/WindowInsetsView.cpp
++++ b/android/src/main/jni/WindowInsetsView.cpp
+@@ -17,6 +17,12 @@ void ReactNavigationWindowInsetsViewShadowNode::adjustLayoutWithState() {
+ 
+ namespace {
+ 
++// FIXME: React Native exposes the C++ `StateWrapper` class since 0.85,
++// so we need to declare it here for React Native 0.83.
++struct StateWrapper : public jni::JavaClass<StateWrapper> {
++  static constexpr auto kJavaDescriptor = "Lcom/facebook/react/uimanager/StateWrapper;";
++};
++
+ class WindowInsetsView : public jni::JavaClass<WindowInsetsView> {
+  public:
+   static constexpr auto kJavaDescriptor = "Lorg/reactnavigation/WindowInsetsView;";
+@@ -30,7 +36,7 @@ class WindowInsetsView : public jni::JavaClass<WindowInsetsView> {
+       jfloat end,
+       jboolean isRTL,
+       jboolean swapLeftAndRight) {
+-    auto wrapper = jni::static_ref_cast<StateWrapperImpl::javaobject>(stateWrapper);
++    auto wrapper = jni::static_ref_cast<StateWrapperImpl::javaobject>(jni::static_ref_cast<jobject>(stateWrapper));
+     static const auto isValid = StateWrapperImpl::javaClassStatic()->getMethod<jboolean()>("isValid");
+ 
+     ReactNavigationWindowInsetsViewShadowNode::ConcreteState::Shared state;

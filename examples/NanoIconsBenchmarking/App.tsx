@@ -1,8 +1,5 @@
 import * as React from 'react';
-import {
-  createStaticNavigation,
-  StaticParamList,
-} from '@react-navigation/native';
+import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './screens/HomeScreen';
 import NanoIconsScreen from './screens/NanoIconsScreen';
@@ -21,7 +18,11 @@ const RootStack = createNativeStackNavigator({
   },
 });
 
-export type RootStackParamList = StaticParamList<typeof RootStack>;
+type RootStackType = typeof RootStack;
+
+declare module '@react-navigation/native' {
+  interface RootNavigator extends RootStackType {}
+}
 
 const Navigation = createStaticNavigation(RootStack);
 

@@ -65,4 +65,10 @@ const Tabs = createBottomTabNavigator({
   },
 });
 
+type RootTabsType = typeof Tabs;
+
+declare module '@react-navigation/native' {
+  interface RootNavigator extends RootTabsType {}
+}
+
 export default Tabs;
