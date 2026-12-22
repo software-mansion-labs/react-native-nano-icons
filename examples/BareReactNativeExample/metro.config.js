@@ -109,10 +109,6 @@ const config = mergeConfig(defaultConfig, {
           ),
         };
       }
-      // Stub this optional peer to an empty module; elements handles its absence.
-      if (moduleName === '@callstack/liquid-glass') {
-        return { type: 'empty' };
-      }
       return context.resolveRequest(context, moduleName, platform);
     },
 

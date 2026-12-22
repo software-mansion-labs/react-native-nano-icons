@@ -1,16 +1,13 @@
 import { Text, Pressable, StyleSheet } from 'react-native';
 import React from 'react';
-import {
-  NavigationProp,
-  useNavigation,
-} from '@react-navigation/native';
-import { RootStackParamList } from '../App';
+import { useNavigation } from '@react-navigation/native';
+import type { RootStackType } from '../App';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 // import { startProfiling } from 'react-native-release-profiler';
 
 function HomeScreen() {
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<RootStackType>();
 
   const handlePress = () => {
     // startProfiling();
