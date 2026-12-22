@@ -60,5 +60,15 @@ target 'NanoIconsBenchmarking' do
         build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
       end
     end
+
+    # FIXME: Xcode 27 fails to build targets with a deployment target below 15.0.
+    # React Native raises it for the pods, but skips their resource bundle targets.
+    installer.target_installation_results.pod_target_installation_results.each_value do |result|
+      result.resource_bundle_targets.each do |target|
+        target.build_configurations.each do |build_config|
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
   end
 end
