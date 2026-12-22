@@ -1,8 +1,18 @@
 import * as React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { createDrawerNavigator } from '@react-navigation/drawer';
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import { useNavigation } from '@react-navigation/native';
+import {
+  createStackNavigator,
+  createStackScreen,
+} from '@react-navigation/stack';
+import {
+  createDrawerNavigator,
+  createDrawerScreen,
+} from '@react-navigation/drawer';
+import {
+  createMaterialTopTabNavigator,
+  createMaterialTopTabScreen,
+} from '@react-navigation/material-top-tabs';
 import { Button, HeaderBackButton } from '@react-navigation/elements';
 
 import { nativeNanoSymbol } from 'react-native-nano-icons/symbols';
@@ -30,23 +40,18 @@ function DrawerB() {
   return <Center label="Archive" />;
 }
 
-const Drawer = createDrawerNavigator();
-function DrawerDemo() {
-  return (
-    <Drawer.Navigator>
-      <Drawer.Screen
-        name="Inbox"
-        component={DrawerA}
-        options={{ drawerIcon: HEADER_ICON }}
-      />
-      <Drawer.Screen
-        name="Archive"
-        component={DrawerB}
-        options={{ drawerIcon: HEADER_ICON }}
-      />
-    </Drawer.Navigator>
-  );
-}
+const DrawerDemo = createDrawerNavigator({
+  screens: {
+    Inbox: createDrawerScreen({
+      screen: DrawerA,
+      options: { drawerIcon: HEADER_ICON },
+    }),
+    Archive: createDrawerScreen({
+      screen: DrawerB,
+      options: { drawerIcon: HEADER_ICON },
+    }),
+  },
+});
 
 function TopA() {
   return <Center label="Top tab one" />;
@@ -55,29 +60,23 @@ function TopB() {
   return <Center label="Top tab two" />;
 }
 
-const TopTabs = createMaterialTopTabNavigator();
-function TopTabsDemo() {
-  return (
-    <TopTabs.Navigator screenOptions={{ tabBarShowIcon: true }}>
-      <TopTabs.Screen
-        name="One"
-        component={TopA}
-        options={{ tabBarIcon: HEADER_ICON }}
-      />
-      <TopTabs.Screen
-        name="Two"
-        component={TopB}
-        options={{ tabBarIcon: HEADER_ICON }}
-      />
-    </TopTabs.Navigator>
-  );
-}
+const TopTabsDemo = createMaterialTopTabNavigator({
+  screenOptions: { tabBarShowIcon: true },
+  screens: {
+    One: createMaterialTopTabScreen({
+      screen: TopA,
+      options: { tabBarIcon: HEADER_ICON },
+    }),
+    Two: createMaterialTopTabScreen({
+      screen: TopB,
+      options: { tabBarIcon: HEADER_ICON },
+    }),
+  },
+});
 
-function ElementsHome({
-  navigation,
-}: {
-  navigation: { navigate: (name: string) => void };
-}) {
+function ElementsHome() {
+  const navigation = useNavigation('ElementsHome');
+
   return (
     <View style={styles.home}>
       <Text style={styles.section}>elements Button</Text>
@@ -118,43 +117,36 @@ function ElementsHome({
   );
 }
 
-const Stack = createStackNavigator();
-export default function SystemShowcase() {
-  return (
-    <Stack.Navigator
-      screenOptions={{
-        // Custom icon on the right, rendered through elements' HeaderIcon
-        // (the default back button is left untouched).
-        headerRight: () => (
-          <HeaderBackButton icon={HEADER_ICON()} onPress={() => {}} />
-        ),
-      }}
-    >
-      <Stack.Screen
-        name="ElementsHome"
-        component={ElementsHome}
-        options={{ title: 'Elements' }}
-      />
-      <Stack.Screen
-        name="DrawerDemo"
-        component={DrawerDemo}
-        options={{ title: 'Drawer', headerShown: false }}
-      />
-      <Stack.Screen
-        name="TopTabsDemo"
-        component={TopTabsDemo}
-        options={{ title: 'Material top tabs' }}
-      />
-      {Platform.OS === 'ios' ? (
-        <Stack.Screen
-          name="SFSymbols"
-          component={SFSymbolShowcase}
-          options={{ title: 'SF Symbol modes' }}
-        />
-      ) : null}
-    </Stack.Navigator>
-  );
-}
+const SystemShowcase = createStackNavigator({
+  screenOptions: {
+    // Custom icon on the right, rendered through elements' HeaderIcon
+    // (the default back button is left untouched).
+    headerRight: () => (
+      <HeaderBackButton icon={HEADER_ICON()} onPress={() => {}} />
+    ),
+  },
+  screens: {
+    ElementsHome: createStackScreen({
+      screen: ElementsHome,
+      options: { title: 'Elements' },
+    }),
+    DrawerDemo: createStackScreen({
+      screen: DrawerDemo,
+      options: { title: 'Drawer', headerShown: false },
+    }),
+    TopTabsDemo: createStackScreen({
+      screen: TopTabsDemo,
+      options: { title: 'Material top tabs' },
+    }),
+    SFSymbols: createStackScreen({
+      if: () => Platform.OS === 'ios',
+      screen: SFSymbolShowcase,
+      options: { title: 'SF Symbol modes' },
+    }),
+  },
+});
+
+export default SystemShowcase;
 
 const styles = StyleSheet.create({
   home: { flex: 1, backgroundColor: '#fff', padding: 20, gap: 12 },

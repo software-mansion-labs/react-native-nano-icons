@@ -14,5 +14,6 @@
     },
     "resolveJsonModule": true
   },
+  "include": ["."],
   "exclude": ["node_modules", "ios", "android", "metro.config.js"]
 }

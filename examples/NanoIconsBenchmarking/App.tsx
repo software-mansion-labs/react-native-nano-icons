@@ -18,7 +18,11 @@ const RootStack = createNativeStackNavigator({
   },
 });
 
-export type RootStackType = typeof RootStack;
+type RootStackType = typeof RootStack;
+
+declare module '@react-navigation/native' {
+  interface RootNavigator extends RootStackType {}
+}
 
 const Navigation = createStaticNavigation(RootStack);
 
