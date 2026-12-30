@@ -70,6 +70,26 @@ function nativeColors(props: IconElementProps): unknown {
   return nativeProps(props)['colors'];
 }
 
+test('detects the native view without the slow view manager lookup', () => {
+  expect(UIManager.hasViewManagerConfig).not.toHaveBeenCalled();
+});
+
+test('looks up the view manager when the font loader is missing', () => {
+  jest.isolateModules(() => {
+    jest.doMock('../src/nativeFontLoader', () => ({
+      __esModule: true,
+      default: null,
+    }));
+    const { UIManager: isolatedUIManager } =
+      require('react-native') as typeof import('react-native');
+    const lookup = jest
+      .spyOn(isolatedUIManager, 'hasViewManagerConfig')
+      .mockReturnValue(false);
+    require('../src/createNanoIconsSet.native');
+    expect(lookup).toHaveBeenCalledWith('NanoIconView');
+  });
+});
+
 describe('createIconSet (native) layer colors', () => {
   let errorSpy: jest.SpyInstance;
 
