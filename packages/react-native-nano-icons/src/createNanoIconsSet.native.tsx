@@ -15,6 +15,7 @@ import {
   tintableLayers,
 } from './utils/glyphRuntime';
 import NanoIconViewNative from './specs/NanoIconViewNativeComponent';
+import NanoIconsFontLoader from './nativeFontLoader';
 import {
   createJSIconSet,
   warnIfLinkingMismatch,
@@ -30,7 +31,11 @@ import {
 
 export type { IconComponent, IconProps };
 
-const HAS_NATIVE_IMPL = UIManager.hasViewManagerConfig('NanoIconView');
+// On Android, `hasViewManagerConfig` creates the view managers of every package
+// that is not on-demand, which slows down app startup. The font loader ships in
+// the same native package as the view, so its presence answers the question.
+const HAS_NATIVE_IMPL =
+  NanoIconsFontLoader != null || UIManager.hasViewManagerConfig('NanoIconView');
 
 async function loadFontFromDevServer(family: string): Promise<boolean> {
   if (__DEV__) {
